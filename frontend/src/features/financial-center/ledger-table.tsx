@@ -19,7 +19,9 @@ import { cn } from '@/lib/utils';
 
 import { BANK_ACCENTS, type SourceBankId } from './bank-accent';
 import { BankMark } from './bank-mark';
-import type { LedgerRow } from './ledger';
+import { buildExportModel } from './export/export-data';
+import { ExportMenu } from './export/export-menu';
+import type { Ledger, LedgerRow } from './ledger';
 import type { GroupBy, Scope, SortKey, Subtotal } from './ledger-filters';
 import {
   accountLabel,
@@ -342,12 +344,18 @@ function Subtotals({
  * consulta: nada se edita, y el saldo es siempre el que imprime el banco.
  */
 export function LedgerTable({
+  ledger,
+  month,
   rows,
   scope,
   banks,
   search,
   currency,
 }: {
+  /** El consolidado completo: de ahí salen las advertencias de lo exportado. */
+  ledger: Ledger;
+  /** El mes elegido; solo cuenta en alcance «periodo». */
+  month: string;
   /** Las filas del alcance (mes o todos los periodos), ya consolidadas. */
   rows: readonly LedgerRow[];
   scope: Scope;
@@ -362,15 +370,35 @@ export function LedgerTable({
   return (
     <div className="space-y-6">
       <Card className="gap-4 rounded-2xl">
-        <CardHeader>
-          <CardTitle>Movimientos</CardTitle>
-          <CardDescription>
-            {scope === 'acumulado'
-              ? 'Todos los documentos marcados en el Historial, en una sola tabla.'
-              : 'Los documentos del periodo elegido.'}{' '}
-            Ordena con los encabezados.
-          </CardDescription>
-        </CardHeader>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <CardHeader>
+            <CardTitle>Movimientos</CardTitle>
+            <CardDescription>
+              {scope === 'acumulado'
+                ? 'Todos los documentos marcados en el Historial, en una sola tabla.'
+                : 'Los documentos del periodo elegido.'}{' '}
+              Ordena con los encabezados.
+            </CardDescription>
+          </CardHeader>
+          <ExportMenu
+            disabled={totals.count === 0}
+            buildModel={() =>
+              buildExportModel(table.sortedRows, {
+                ledger,
+                currency,
+                scope,
+                month,
+                banks: [...banks].map((bankId) => BANK_ACCENTS[bankId].name),
+                accountFilter: table.account,
+                periodFilter: scope === 'acumulado' ? table.period : '',
+                dateFrom: table.dateFrom,
+                dateTo: table.dateTo,
+                search,
+                sort: table.sort,
+              })
+            }
+          />
+        </div>
 
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">

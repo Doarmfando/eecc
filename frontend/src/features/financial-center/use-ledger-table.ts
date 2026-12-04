@@ -39,6 +39,8 @@ export interface LedgerTableState {
   toggleSort: (key: SortKey) => void;
   groupBy: GroupBy;
   setGroupBy: (groupBy: GroupBy) => void;
+  /** Todas las filas filtradas, en el orden de la tabla (sin paginar): lo que se exporta. */
+  sortedRows: LedgerRow[];
   pageRows: LedgerRow[];
   page: number;
   pageCount: number;
@@ -146,6 +148,7 @@ export function useLedgerTable(
     },
     groupBy,
     setGroupBy,
+    sortedRows: sorted,
     pageRows,
     page: currentPage,
     pageCount,

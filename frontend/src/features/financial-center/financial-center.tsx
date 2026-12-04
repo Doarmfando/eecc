@@ -226,6 +226,8 @@ function CurrencyCenter({
 
       {visualization === 'tabla' ? (
         <LedgerTable
+          ledger={ledger}
+          month={calendarMonth}
           rows={scopeRows}
           scope={scope}
           banks={selectedBanks}

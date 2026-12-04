@@ -523,3 +523,8 @@ calendario en diciembre de 2026)
 - [?] ¿Wrapped como función comercial aparte? Hoy va dentro de Centro Financiero (ADR-0020).
 - [ ] Ajustar la estética con las referencias visuales cuando se adjunten.
 
+## 23. Exportación de movimientos del Centro Financiero (2026-12-04)
+
+- [x] Excel y PDF desde la Tabla, con logotipo temporal y pruebas.
+- [ ] Abrir el XLSX en Excel de escritorio y confirmar el aspecto.
+

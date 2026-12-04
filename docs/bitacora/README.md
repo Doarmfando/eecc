@@ -13,6 +13,16 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-04 — Centro Financiero: exportar la Tabla a Excel y PDF
+
+- Hecho: «Exportar movimientos» en la Tabla: XLSX de tres hojas y PDF A4 configurable con logotipo opcional del usuario, con las
+  filas filtradas y ordenadas completas. Todo local; sin cambios de API, base ni membresías.
+- Decisión: dependencias `exceljs`, `jspdf` y `jspdf-autotable` con carga diferida
+  ([ADR-0021](../decisiones/ADR-0021-exportacion-excel-y-pdf-en-el-navegador.md)).
+- Verificación: `vitest`, `tsc`, ESLint y `vite build`; recorrido en la app local con datos sintéticos (sin peticiones ni
+  almacenamiento durante el PDF con logotipo); muestras en `out/reportes-sinteticos/`.
+- Pendiente: revisar el XLSX en Excel de escritorio; avisos de `npm audit` de dependencias.
+
 ## 2026-12-03 — Centro Financiero: vista «Análisis» y Wrapped anual
 
 - Hecho: tercera vista «Análisis» (destacados, rankings por cargos, abonos y frecuencia con Top 5/10/todas, tabla ordenable y
