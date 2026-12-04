@@ -21,7 +21,8 @@ describe('FinancialCenterPage', () => {
     expect(await screen.findByText('Flujo neto del periodo')).toBeInTheDocument();
     // Los movimientos salen del CSV, no de datos simulados.
     expect(screen.getByText('Deposito de la prueba')).toBeInTheDocument();
-    expect(screen.getByText('Pago de la prueba')).toBeInTheDocument();
+    // El cargo aparece en la lista y en el resumen de principales descripciones.
+    expect(screen.getAllByText('Pago de la prueba')).toHaveLength(2);
     // La selección ya no se pide aquí: vive en el Historial.
     expect(
       screen.queryByRole('heading', { name: 'Elige los estados de cuenta a analizar' }),

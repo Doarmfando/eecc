@@ -13,6 +13,17 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-03 — Centro Financiero: vista «Análisis» y Wrapped anual
+
+- Hecho: tercera vista «Análisis» (destacados, rankings por cargos, abonos y frecuencia con Top 5/10/todas, tabla ordenable y
+  paginada, panel lateral con los movimientos de cada descripción), resumen de las tres principales en el Panel y «Mi Wrapped
+  AAAA» a pantalla completa con once tarjetas y descarga PNG local. Solo frontend; sin cambios de API, base ni membresías.
+- Decisión: agregación en el navegador sobre el `ledger` existente
+  ([ADR-0020](../decisiones/ADR-0020-analisis-y-wrapped-en-el-navegador.md)).
+- Verificación: `vitest` (57 archivos), `tsc`, ESLint, Prettier (con fin de línea del sistema) y `vite build`; recorrido en la app local
+  con base temporal y PDF sintéticos (escritorio y móvil, navegación, exportación 1080×1920).
+- Pendiente: decisión comercial sobre Wrapped; referencias visuales del pedido no llegaron adjuntas; revisar con lector de pantalla.
+
 ## 2026-11-26 — Acceso a documentos y vistas al vencer Personal
 
 - Al iniciar el día comercial siguiente al último día pagado se cierran el Historial, el

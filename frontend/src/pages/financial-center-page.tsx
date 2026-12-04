@@ -9,6 +9,7 @@ import {
   NoStatementsState,
 } from '@/features/financial-center/no-statements-state';
 import { useSelectedStatements } from '@/features/financial-center/queries';
+import { WrappedLauncher } from '@/features/financial-center/wrapped/wrapped-launcher';
 import { describeError } from '@/lib/api-error';
 import { formatCount } from '@/lib/format';
 
@@ -31,7 +32,12 @@ export function FinancialCenterPage(): ReactNode {
             Flujo neto consolidado de tus estados de cuenta, por banco y por movimiento.
           </p>
         </div>
-        {consolidables.length > 0 ? <ChooseInHistoryLink /> : null}
+        <div className="flex flex-wrap items-center gap-3">
+          {!isPending && statements.length > 0 && chosen.length > 0 ? (
+            <WrappedLauncher statements={statements} failedDocuments={failedJobIds.length} />
+          ) : null}
+          {consolidables.length > 0 ? <ChooseInHistoryLink /> : null}
+        </div>
       </div>
 
       {history.isError ? (

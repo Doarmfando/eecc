@@ -515,3 +515,11 @@ calendario en diciembre de 2026)
   - No se inventa consumo histórico; ajustes administrativos auditados, como movimientos nuevos.
   - El registro de consumo se conserva para auditoría (sobrevive al borrado del documento y de la
     cuenta, con la referencia en nulo).
+
+## 22. Análisis de movimientos y Wrapped (2026-12-03)
+
+- [x] Vista «Análisis» y resumen en el Panel (pruebas y recorrido local).
+- [x] Wrapped anual con privacidad y exportación PNG local.
+- [?] ¿Wrapped como función comercial aparte? Hoy va dentro de Centro Financiero (ADR-0020).
+- [ ] Ajustar la estética con las referencias visuales cuando se adjunten.
+

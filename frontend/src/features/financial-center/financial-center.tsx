@@ -1,4 +1,4 @@
-import { LayoutDashboard, Table2 } from 'lucide-react';
+import { ChartBarBig, LayoutDashboard, Table2 } from 'lucide-react';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 
 import { Alert } from '@/components/ui/alert';
@@ -7,11 +7,12 @@ import { getMonthShortLabel } from '@/lib/month';
 
 import { AccountsConsolidated } from './accounts-consolidated';
 import { AccumulatedPanel } from './accumulated-panel';
+import { AnalysisView } from './analysis-view';
 import { BankFilterPills } from './bank-filter';
 import { useCurrencyFilter } from './currency-filter';
 import { CurrencySwitch } from './currency-switch';
 import { accountsForBanks, buildLedger } from './ledger';
-import { rowsInScope } from './ledger-filters';
+import { filterLedgerRows, NO_FILTERS, rowsInScope } from './ledger-filters';
 import { LedgerIssues } from './ledger-issues';
 import { documentLabel } from './ledger-labels';
 import { LedgerTable } from './ledger-table';
@@ -20,10 +21,11 @@ import { MovementsList } from './movements-list';
 import { MovementsSearch } from './movements-search';
 import { NetFlowHero } from './net-flow-hero';
 import { SegmentedControl } from './segmented-control';
+import { TopDebitsSummary } from './top-debits-summary';
 import type { FinancialStatement } from './types';
 import { useFinancialCenter } from './use-financial-center';
 
-type Visualization = 'panel' | 'tabla';
+type Visualization = 'panel' | 'tabla' | 'analisis';
 
 const VISUALIZATION_OPTIONS = [
   {
@@ -32,6 +34,7 @@ const VISUALIZATION_OPTIONS = [
     icon: <LayoutDashboard aria-hidden className="size-4" />,
   },
   { value: 'tabla', label: 'Tabla', icon: <Table2 aria-hidden className="size-4" /> },
+  { value: 'analisis', label: 'Análisis', icon: <ChartBarBig aria-hidden className="size-4" /> },
 ] as const;
 
 const SCOPE_OPTIONS = [
@@ -120,6 +123,20 @@ function CurrencyCenter({
     () => rowsInScope(ledger.rows, scope, calendarMonth),
     [ledger.rows, scope, calendarMonth],
   );
+  // Lo que miran el resumen del Panel y la vista Análisis: alcance, bancos y búsqueda.
+  const analysisRows = useMemo(
+    () => filterLedgerRows(scopeRows, { ...NO_FILTERS, banks: selectedBanks, search }),
+    [scopeRows, selectedBanks, search],
+  );
+  const topDebits = (
+    <TopDebitsSummary
+      rows={analysisRows}
+      currency={currency}
+      onSeeAll={() => {
+        onVisualizationChange('analisis');
+      }}
+    />
+  );
   const visibleAccounts = useMemo(
     () => accountsForBanks(ledger.accounts, selectedBanks),
     [ledger.accounts, selectedBanks],
@@ -205,7 +222,7 @@ function CurrencyCenter({
         </Alert>
       ) : null}
 
-      {scope === 'acumulado' || visualization === 'tabla' ? <LedgerIssues ledger={ledger} /> : null}
+      {scope === 'acumulado' || visualization !== 'panel' ? <LedgerIssues ledger={ledger} /> : null}
 
       {visualization === 'tabla' ? (
         <LedgerTable
@@ -215,6 +232,8 @@ function CurrencyCenter({
           search={search}
           currency={currency}
         />
+      ) : visualization === 'analisis' ? (
+        <AnalysisView rows={analysisRows} currency={currency} />
       ) : scope === 'acumulado' ? (
         <>
           <AccumulatedPanel
@@ -222,6 +241,7 @@ function CurrencyCenter({
             currency={currency}
             movementCount={accumulatedMovements}
           />
+          {topDebits}
           <MovementsList
             groups={movementGroups}
             totalCount={totalMovementCount}
@@ -239,12 +259,13 @@ function CurrencyCenter({
           <NetFlowHero summary={periodSummary} currency={currency} />
 
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
-            <div className="xl:col-span-2">
+            <div className="space-y-6 xl:col-span-2">
               <AccountsConsolidated
                 balances={bankBalances}
                 selectedBanks={selectedBanks}
                 currency={currency}
               />
+              {topDebits}
             </div>
             <div className="xl:col-span-3">
               <MovementsList
