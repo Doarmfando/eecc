@@ -13,6 +13,20 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-04 — Despliegue en Railway de la reestructuración comercial y el Centro Financiero
+
+- Hecho: `eecc-api` desplegada en Railway `production` desde `a2873b4` (despliegue `745a1e2a`, `SUCCESS`). Producción seguía en
+  `36291ad`: desde el 2026-11-26 ningún push a `main` disparó despliegues en Railway, así que no habían salido ni la
+  reestructuración comercial (hasta `f33cd17`) ni el Análisis, el Wrapped y la exportación. Al arrancar se aplicaron
+  `catalogo_comercial`, `lotes_de_paginas` y `personal_payments`. El worker no cambió desde `36291ad` y no se redesplegó.
+- Decisión: desplegado con `railway up` desde una copia limpia del commit (`git archive`), sin archivos fuera de Git. El corte a
+  Personal (`migrate-personal --apply`) **no** se ejecutó: sigue necesitando su propia autorización.
+- Verificación: `npm run check` de la API (385 pruebas) y del frontend (462; la prueba de PDF de `export-ui.test.tsx` excedió los
+  5 s bajo carga y pasó sola). En producción: `/health` 200, `/v1/jobs` y `/v1/commercial-report` sin sesión 401, y el bundle
+  servido trae «Mi saldo», «Exportar» y «Wrapped».
+- Pendiente: confirmar en Railway si el autodespliegue se apagó a propósito o se desconectó. `frontend/vercel.json` reenvía
+  `/v1` a `eecc-api-production.up.railway.app`, que responde 404 «Application not found»: el frontend de Vercel no alcanza la API.
+
 ## 2026-12-04 — Centro Financiero: exportar la Tabla a Excel y PDF
 
 - Hecho: «Exportar movimientos» en la Tabla: XLSX de tres hojas y PDF A4 configurable con logotipo opcional del usuario, con las

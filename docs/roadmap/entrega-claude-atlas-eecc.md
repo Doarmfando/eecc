@@ -2,8 +2,9 @@
 
 Retoma `feature/lotes-de-paginas`. Lee primero `AGENTS.md`, el [plan de trabajo](tareas-en-curso.md)
 y el [informe de migración](migracion-a-personal.md). El objetivo sigue siendo el prompt maestro de
-reestructuración comercial. Railway `production` se verificó en `36291ad` de `main` antes de este
-trabajo. El despliegue comercial requiere autorización explícita. El archivo local `dasdasd` estaba
+reestructuración comercial. La rama ya está fusionada en `main` y Railway `production` corre `a2873b4`
+desde el 2026-12-04, con las migraciones comerciales aplicadas. El corte a Personal
+(`migrate-personal --apply`) no se ha ejecutado y requiere autorización explícita. El archivo local `dasdasd` estaba
 fuera de Git antes de iniciar y pertenece al workspace del usuario.
 
 ## Cambios disponibles en Git
