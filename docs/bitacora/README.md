@@ -24,8 +24,12 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Verificación: `npm run check` de la API (385 pruebas) y del frontend (462; la prueba de PDF de `export-ui.test.tsx` excedió los
   5 s bajo carga y pasó sola). En producción: `/health` 200, `/v1/jobs` y `/v1/commercial-report` sin sesión 401, y el bundle
   servido trae «Mi saldo», «Exportar» y «Wrapped».
-- Pendiente: confirmar en Railway si el autodespliegue se apagó a propósito o se desconectó. `frontend/vercel.json` reenvía
-  `/v1` a `eecc-api-production.up.railway.app`, que responde 404 «Application not found»: el frontend de Vercel no alcanza la API.
+- Hecho después: `frontend/vercel.json` reenviaba `/v1` y `/health` a `eecc-api-production.up.railway.app`, que responde 404
+  «Application not found», así que el frontend de Vercel nunca alcanzaba la API. Ahora apunta a
+  `eecc-api-production-c75cc0b1.up.railway.app`, el dominio real.
+- Pendiente: `eecc-api` y `eecc-worker` no tienen disparador de despliegue (`deploymentTriggers` vacío; el repositorio sigue
+  conectado sin rama). Se quitó el 2026-11-26, entre `36291ad` y `f33cd17`, cuando se pidió no desplegar automáticamente en
+  producción. Mientras siga así, desplegar con `railway up`.
 
 ## 2026-12-04 — Centro Financiero: exportar la Tabla a Excel y PDF
 

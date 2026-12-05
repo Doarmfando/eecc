@@ -4,8 +4,8 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
-    { "source": "/v1/:path*", "destination": "https://eecc-api-production.up.railway.app/v1/:path*" },
-    { "source": "/health", "destination": "https://eecc-api-production.up.railway.app/health" },
+    { "source": "/v1/:path*", "destination": "https://eecc-api-production-c75cc0b1.up.railway.app/v1/:path*" },
+    { "source": "/health", "destination": "https://eecc-api-production-c75cc0b1.up.railway.app/health" },
     { "source": "/:path*", "destination": "/index.html" }
   ]
 }
