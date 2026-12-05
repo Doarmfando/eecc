@@ -505,6 +505,26 @@ calendario en diciembre de 2026)
     configurado. Implementado y verificado en la rama local.
   - [ ] **8. ADR nuevo del modelo de cuatro productos** (reemplaza la mayor parte de ADR-0018).
     Ya existe ADR-0019 con el modelo y las decisiones; se completa con lotes y migración.
+- Brechas frente al prompt maestro (revisión del 2026-12-04; el código de las etapas 1–5c y 7 ya está
+  en producción desde ese día, pero `PERSONAL` sigue retirado hasta el corte de la etapa 6):
+  - [ ] §10: avisar antes de que caduquen los saldos (es la etapa 5d).
+  - [ ] §16: matriz de las 28 pruebas obligatorias. Hay pruebas sueltas, pero no una matriz que las
+    recorra y diga cuáles cubre cada una.
+  - [ ] §12: en el panel comercial faltan la tasa de conversión de gratuitos a clientes como cifra (hoy
+    hay cohorte y convertidos), los productos más vendidos ordenados y el margen preliminar por producto.
+    Confirmar con `report.dto.ts`.
+  - [ ] §13 y §14: no hay una vista que presente los cuatro productos con su posicionamiento («Entiende
+    tu dinero…», «Paga únicamente por la capacidad…», etc.). Hoy solo aparecen en *Mi saldo*
+    (`personal-card.tsx`) y en el aviso de función bloqueada (`plan-gate.tsx`).
+  - [ ] §17: faltan el manual de usuario, el manual administrativo, el diccionario de datos y el modelo
+    entidad-relación de las tablas nuevas (`docs/_base_de_datos.md` no menciona `page_lots`,
+    `page_lot_allocations`, `commercial_products`, `page_reservations` ni `page_consumption_entries`),
+    la rentabilidad preliminar y el posicionamiento comercial. ADR-0018 no está marcado como
+    reemplazado en parte.
+  - [ ] §3.1: documentar cómo se evita el abuso de la prueba gratuita (hoy no hay registro abierto: las
+    altas las hace un administrador).
+  - [ ] §3.2 y §18: renovación automática con pasarela de pagos. No se considera hecha mientras no haya
+    pasarela; hoy el cobro es manual por Yape.
 - [x] Decisiones del responsable del producto (2026-11-26), elegidas en el chat:
   1. **Periodo de Personal: desde que se activa o renueva**, no mes calendario. Cada persona tiene
      su propio mes; encaja con "50 páginas por cada periodo pagado" y con cómo hoy se pone la
@@ -545,8 +565,8 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
   (`eecc.vercel.app/health` 200).
 - [x] Documentar dónde vive cada cosa: mapa de producción, `CLAUDE.md` y avisos en `railway.md` y `vercel.md`.
 - [?] ¿Reconectar `main` en `eecc-api` y `eecc-worker` para que Railway vuelva a desplegar con cada push?
-  Se desconectó el 2026-11-26 tras el pedido de no desplegar automáticamente. Necesita el «sí» explícito del
-  usuario.
+  Lo desconectó Codex el 2026-11-26, con autorización del usuario, «hasta el lanzamiento». Necesita el «sí»
+  explícito del usuario.
 - [ ] **Quitar UNA SOLA de las dos copias del frontend** (Railway dentro de `eecc-api`, o Vercel). Se
   recomienda quitar Vercel; pasos y motivos en el mapa. Necesita la autorización del usuario para hacerlo
   y para elegir cuál. Nunca quitar las dos.

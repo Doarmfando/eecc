@@ -53,9 +53,11 @@ envía al mismo sitio. Detalle en [`railway.md`](railway.md).
 ### Railway: no se despliega solo
 
 Desde el 2026-11-26, `eecc-api` y `eecc-worker` **no tienen disparador de despliegue**: el repositorio
-sigue conectado, pero sin rama. Un push a `main` **no** llega a producción. Se quitó entre `36291ad` y
-`f33cd17`, cuando el responsable del producto pidió no desplegar automáticamente en producción. Nadie
-lo documentó, y una persona del equipo creyó que su push «no funcionaba».
+sigue conectado, pero sin rama. Un push a `main` **no** llega a producción. Lo desactivó Codex el
+2026-11-26 a las 12:42 (hora de Lima), con autorización del usuario, para subir la reestructuración
+comercial a `main` sin publicarla («modo manual hasta el lanzamiento»). No quedó registrado en el
+repositorio, y una persona del equipo creyó que su push «no funcionaba». El 2026-12-04 se desplegó
+a mano todo lo pendiente, con autorización del usuario.
 
 Para comprobarlo:
 

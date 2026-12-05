@@ -38,8 +38,10 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
   «Application not found», así que el frontend de Vercel nunca alcanzaba la API. Ahora apunta a
   `eecc-api-production-c75cc0b1.up.railway.app`, el dominio real.
 - Pendiente: `eecc-api` y `eecc-worker` no tienen disparador de despliegue (`deploymentTriggers` vacío; el repositorio sigue
-  conectado sin rama). Se quitó el 2026-11-26, entre `36291ad` y `f33cd17`, cuando se pidió no desplegar automáticamente en
-  producción. Mientras siga así, desplegar con `railway up`.
+  conectado sin rama). Lo desactivó Codex el 2026-11-26, con autorización del usuario, para subir la rama comercial a `main`
+  sin publicarla «hasta el lanzamiento». Mientras siga así, desplegar con `railway up`.
+- Revisión posterior: lo pedido en el prompt maestro de la reestructuración comercial se comparó con lo hecho. Las brechas
+  quedaron en §21 de [`tareas-en-curso.md`](../roadmap/tareas-en-curso.md).
 
 ## 2026-12-04 — Centro Financiero: exportar la Tabla a Excel y PDF
 
