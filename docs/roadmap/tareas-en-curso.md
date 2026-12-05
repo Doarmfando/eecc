@@ -512,8 +512,11 @@ calendario en diciembre de 2026)
 - Brechas frente al prompt maestro (revisión del 2026-12-04; el código de las etapas 1–5c y 7 ya está
   en producción desde ese día, pero `PERSONAL` sigue retirado hasta el corte de la etapa 6):
   - [x] §10: aviso de páginas por vencer en *Mi saldo* y en *Nuevo documento* (etapa 5d, primera mitad).
-  - [ ] §16: matriz de las 28 pruebas obligatorias. Hay pruebas sueltas, pero no una matriz que las
-    recorra y diga cuáles cubre cada una.
+  - [x] §16: matriz de las 28 pruebas obligatorias en [`comercial/pruebas.md`](../comercial/pruebas.md)
+    (2026-12-05). Se añadieron las que faltaban: borrar, reemplazar y vaciar el historial sin devolver
+    páginas (10–13), doble consumo en la base (17), reutilizar sin cobrar (18), Profesional sin
+    suscripción, junto a una recarga y con su vencimiento (6, 7, 20, 25) y el alta en Gratuito tras el
+    corte (1).
   - [x] §12: ~~faltan conversión, productos más vendidos y margen por producto~~. Error de la revisión: ya
     estaban en `commercial-report-page.tsx` («Conversión de Gratuito», «Ventas por producto» ordenada por
     pagos y «Margen estimado»). El margen solo aparece si se define `COMMERCIAL_ESTIMATED_COST_PEN_PER_PAGE`

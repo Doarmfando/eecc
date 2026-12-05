@@ -1,10 +1,15 @@
+import { randomBytes, randomUUID } from 'node:crypto';
+
 import { PrismaClient } from '@prisma/client';
 import type { ConfigService } from '@nestjs/config';
 
 import type { PrismaService } from '../src/common/prisma/prisma.service';
 import type { AppConfig } from '../src/config/app-config';
 import { CommercialService } from '../src/modules/commercial/commercial.service';
+import { StatementRetentionService } from '../src/modules/statements/statement-retention.service';
 import { StatementUsageService } from '../src/modules/statements/statement-usage.service';
+import type { ObjectStorageService } from '../src/modules/storage/object-storage.service';
+import type { WorkerClientService } from '../src/modules/worker-client/worker-client.service';
 
 /**
  * Saldo de páginas en lotes contra PostgreSQL real (ADR-0019): FEFO, el lock de
@@ -25,6 +30,7 @@ const VIGENCIA_LEJANA = new Date('2099-12-31T00:00:00Z');
 describeDatabase('Lotes de páginas (base real)', () => {
   let prisma: PrismaClient;
   let usage: StatementUsageService;
+  let retention: StatementRetentionService;
   let organizationId: string;
   let adminId: string;
 
@@ -58,15 +64,89 @@ describeDatabase('Lotes de páginas (base real)', () => {
     }
   }
 
+  /**
+   * Un documento convertido como lo registra `StatementsService`: reserva antes de
+   * llamar al worker y, en una transacción, el intento, su consumo y la reserva
+   * resuelta. Devuelve el documento y su intento.
+   */
+  async function documentoConvertido(
+    userId: string,
+    paginas: number,
+  ): Promise<{ statementId: string; jobAttemptId: string }> {
+    const reserva = await usage.reserveMonthlyQuota(organizationId, userId, paginas);
+    const reservationId = reserva.reservationId as string;
+    return prisma.$transaction(async (tx) => {
+      const statement = await tx.statement.create({
+        data: {
+          organizationId,
+          uploadedById: userId,
+          contentFingerprint: randomBytes(32).toString('hex'),
+          byteSize: 1024,
+          status: 'PROCESSED',
+        },
+      });
+      const job = await tx.job.create({
+        data: {
+          organizationId,
+          statementId: statement.id,
+          idempotencyKey: randomUUID(),
+          profileVersion: 'prueba',
+          status: 'SUCCEEDED',
+          attemptCount: 1,
+        },
+      });
+      const intento = await tx.jobAttempt.create({
+        data: {
+          organizationId,
+          jobId: job.id,
+          attemptNumber: 1,
+          status: 'SUCCEEDED',
+          pageCount: paginas,
+          finishedAt: new Date(),
+        },
+      });
+      await tx.pageConsumptionEntry.create({
+        data: {
+          organizationId,
+          userId,
+          jobAttemptId: intento.id,
+          statementId: statement.id,
+          pageCount: paginas,
+          occurredAt: intento.finishedAt ?? new Date(),
+          countedStatus: 'SUCCEEDED',
+          reservationId,
+        },
+      });
+      await usage.settleReservation(tx, reservationId, paginas);
+      return { statementId: statement.id, jobAttemptId: intento.id };
+    });
+  }
+
+  async function disponibles(userId: string): Promise<number | null> {
+    return (await usage.balance(organizationId, userId)).pagesAvailable;
+  }
+
   beforeAll(async () => {
     prisma = new PrismaClient();
     await prisma.$connect();
     const db = prisma as unknown as PrismaService;
     const config = {
       get: (clave: string): unknown =>
-        ({ WORKER_TIMEOUT_MS: 120_000, BUSINESS_TIMEZONE: 'America/Lima' })[clave],
+        ({
+          WORKER_TIMEOUT_MS: 120_000,
+          BUSINESS_TIMEZONE: 'America/Lima',
+          RETAINED_STATEMENTS_PER_USER: 3,
+        })[clave],
     } as unknown as ConfigService<AppConfig, true>;
     usage = new StatementUsageService(db, config, new CommercialService(db));
+    // Los documentos de estas pruebas no tienen archivos: el almacenamiento y el
+    // worker no se llegan a usar, pero el borrado pasa por el mismo camino real.
+    retention = new StatementRetentionService(
+      db,
+      { remove: jest.fn() } as unknown as ObjectStorageService,
+      { discardJob: jest.fn() } as unknown as WorkerClientService,
+      config,
+    );
     const org = await prisma.organization.create({ data: { displayName: PREFIJO } });
     organizationId = org.id;
     adminId = await persona('ATLAS', { roleCode: 'ADMIN', planExpiresOn: null });
@@ -267,6 +347,148 @@ describeDatabase('Lotes de páginas (base real)', () => {
       items: [],
       nextCursor: null,
     });
+  });
+
+  it('borrar, reemplazar o vaciar el historial nunca devuelve páginas (escenarios 10 a 13)', async () => {
+    const userId = await persona('PERSONAL');
+    const a = await documentoConvertido(userId, 10);
+    const b = await documentoConvertido(userId, 8);
+    const c = await documentoConvertido(userId, 5);
+    expect(await disponibles(userId)).toBe(27);
+
+    // 10. Borrar un documento desde el historial.
+    await expect(retention.removeOwn(organizationId, userId, a.statementId)).resolves.toHaveLength(
+      1,
+    );
+    expect(await disponibles(userId)).toBe(27);
+
+    // 11. Reemplazo manual: con el cupo de 3 lleno, la persona elige cuál sale.
+    const d = await documentoConvertido(userId, 4);
+    const e = await documentoConvertido(userId, 3);
+    expect(await disponibles(userId)).toBe(20);
+    const manual = await retention.enforceForUploader(organizationId, userId, {
+      keepStatementId: e.statementId,
+      preferredStatementId: c.statementId,
+    });
+    expect(manual.map((borrado) => borrado.statementId)).toEqual([c.statementId]);
+    expect(await disponibles(userId)).toBe(20);
+
+    // 12. Reemplazo automático: sin elección, sale el más antiguo.
+    const f = await documentoConvertido(userId, 2);
+    expect(await disponibles(userId)).toBe(18);
+    const automatico = await retention.enforceForUploader(organizationId, userId, {
+      keepStatementId: f.statementId,
+    });
+    expect(automatico.map((borrado) => borrado.statementId)).toEqual([b.statementId]);
+    expect(await disponibles(userId)).toBe(18);
+
+    // 13. Vaciar el historial completo.
+    const vaciado = await retention.removeOwn(organizationId, userId);
+    expect(vaciado.map((borrado) => borrado.statementId)).toEqual([
+      d.statementId,
+      e.statementId,
+      f.statementId,
+    ]);
+    await expect(
+      prisma.statement.count({ where: { organizationId, uploadedById: userId } }),
+    ).resolves.toBe(0);
+    expect(await disponibles(userId)).toBe(18);
+
+    // El consumo sobrevive a sus documentos, sin vínculo a ellos, y una subida
+    // nueva solo puede apartar lo que de verdad queda.
+    const consumos = await prisma.pageConsumptionEntry.findMany({
+      where: { organizationId, userId },
+    });
+    expect(consumos).toHaveLength(6);
+    expect(consumos.reduce((total, consumo) => total + consumo.pageCount, 0)).toBe(32);
+    expect(consumos.every((consumo) => consumo.statementId === null)).toBe(true);
+    expect(consumos.every((consumo) => consumo.jobAttemptId === null)).toBe(true);
+    const otra = await usage.reserveMonthlyQuota(organizationId, userId, 1000);
+    expect(otra.maxPages).toBe(18);
+    await usage.releaseReservation(otra.reservationId as string);
+  });
+
+  it('la base no deja contar dos veces el mismo intento (escenario 17)', async () => {
+    const userId = await persona('PERSONAL');
+    const documento = await documentoConvertido(userId, 7);
+
+    await expect(
+      prisma.pageConsumptionEntry.create({
+        data: {
+          organizationId,
+          userId,
+          jobAttemptId: documento.jobAttemptId,
+          statementId: documento.statementId,
+          pageCount: 7,
+          occurredAt: new Date(),
+          countedStatus: 'SUCCEEDED',
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'P2002' });
+    expect(await disponibles(userId)).toBe(43);
+  });
+
+  it('Profesional se compra sin suscripción, junto a una recarga, y vence aparte (escenarios 6, 7, 20 y 25)', async () => {
+    const userId = await persona('GRATUITO');
+
+    // 7. Dos productos distintos registrados a la vez.
+    const [paquete, recarga] = await Promise.all([
+      usage.registerPurchase({
+        organizationId,
+        userId,
+        actorUserId: adminId,
+        productCode: 'PROFESIONAL_500',
+        paymentReference: 'YAPE-PRO-500',
+      }),
+      usage.registerPurchase({
+        organizationId,
+        userId,
+        actorUserId: adminId,
+        productCode: 'RECARGA',
+        pages: 20,
+        paymentReference: 'YAPE-REC-20',
+      }),
+    ]);
+    expect([paquete.quantity, paquete.pricePaidCents]).toEqual([500, 2990]);
+    expect([recarga.quantity, recarga.pricePaidCents]).toEqual([20, 300]);
+
+    // 25. Comprar no cambia la membresía ni habilita sus vistas.
+    const membresia = await prisma.organizationMembership.findUniqueOrThrow({
+      where: { organizationId_userId: { organizationId, userId } },
+    });
+    expect(membresia.planCode).toBe('GRATUITO');
+    expect(await disponibles(userId)).toBe(3 + 500 + 20);
+
+    // El paquete vence antes que la recarga: se gasta primero (FEFO).
+    await prisma.pageLot.update({
+      where: { id: paquete.id ?? '' },
+      data: { expiresAt: new Date(Date.now() + 2 * 86_400_000) },
+    });
+    const reserva = await usage.reserveMonthlyQuota(organizationId, userId, 1000);
+    await prisma.$transaction((tx) =>
+      usage.settleReservation(tx, reserva.reservationId as string, 30),
+    );
+    const saldo = await usage.balance(organizationId, userId);
+    expect(saldo.lots.map((lote) => [lote.productCode, lote.consumed, lote.available])).toEqual([
+      ['PROFESIONAL_500', 30, 470],
+      ['RECARGA', 0, 20],
+      [null, 0, 3],
+    ]);
+
+    // 20. Vencido el paquete, sus 470 páginas dejan de contar; lo demás sigue.
+    await prisma.pageLot.update({
+      where: { id: paquete.id ?? '' },
+      data: {
+        startsAt: new Date('2026-01-01T05:00:00Z'),
+        expiresAt: new Date('2026-04-01T05:00:00Z'),
+      },
+    });
+    const vencido = await usage.balance(organizationId, userId);
+    expect(vencido.lots.map((lote) => lote.productCode)).toEqual(['RECARGA', null]);
+    expect(vencido.pagesAvailable).toBe(23);
+    const otra = await usage.reserveMonthlyQuota(organizationId, userId, 1000);
+    expect(otra.maxPages).toBe(23);
+    await usage.releaseReservation(otra.reservationId as string);
   });
 
   it('borrar a la persona conserva sus lotes, sin dueño', async () => {

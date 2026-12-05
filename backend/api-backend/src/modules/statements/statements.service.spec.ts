@@ -413,6 +413,56 @@ describe('StatementsService', () => {
     expect(recorder.created).toHaveLength(0);
   });
 
+  it('reutilizar un resultado propio no aparta ni consume páginas (escenario 18)', async () => {
+    const recorder: TransactionRecorder = { created: [] };
+    const { prisma } = buildPrisma(
+      {
+        id: 'job-id',
+        statementId: 'statement-id',
+        createdAt: CREATED_AT,
+        status: JobStatus.SUCCEEDED,
+        attempts: [
+          {
+            attemptNumber: 1,
+            extractorId: 'bcp-coordinate-v1',
+            extractorVersion: '0.1.0',
+            rowCount: 4,
+            movementCount: 1,
+            pageCount: 12,
+            checks: [{ code: 'BCP_ROWS_PRESENT', status: 'PASSED' }],
+            warnings: [],
+            artifacts: [],
+          },
+        ],
+      },
+      recorder,
+    );
+    const processStatement = jest.fn();
+    const reserveMonthlyQuota = jest.fn();
+    const settleReservation = jest.fn();
+    const service = buildService(prisma, { processStatement }, undefined, undefined, {
+      reserveMonthlyQuota,
+      settleReservation,
+    });
+
+    // Una persona con saldo limitado: si la subida fuera nueva, se apartarían páginas.
+    const response = await service.process({
+      organizationId: ORGANIZATION_ID,
+      userId: USER_ID,
+      content: pdfBuffer(),
+      fileName: 'estado.pdf',
+      mimeType: 'application/pdf',
+      maxPagesPerDocument: 1000,
+      monthlyPageQuota: 50,
+    });
+
+    expect(response.reused).toBe(true);
+    expect(processStatement).not.toHaveBeenCalled();
+    expect(reserveMonthlyQuota).not.toHaveBeenCalled();
+    expect(settleReservation).not.toHaveBeenCalled();
+    expect(recorder.created.some((entry) => entry.model === 'pageConsumptionEntry')).toBe(false);
+  });
+
   it('no reutiliza el trabajo de otra persona que subió el mismo PDF', async () => {
     const recorder: TransactionRecorder = { created: [] };
     const { prisma, findUnique } = buildPrisma(null, recorder);

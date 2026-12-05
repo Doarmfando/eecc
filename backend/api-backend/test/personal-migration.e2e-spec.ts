@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { PrismaClient, type MembershipPlan } from '@prisma/client';
 
 import { MIGRATION_ACTION, migratePersonal } from '../src/cli/personal-migration';
+import type { PrismaService } from '../src/common/prisma/prisma.service';
+import { AccessService } from '../src/modules/access/access.service';
 
 const describeMigration =
   process.env.RUN_PERSONAL_MIGRATION_TESTS === '1' ? describe : describe.skip;
@@ -213,5 +215,13 @@ describeMigration('Corte comercial a Personal (PostgreSQL)', () => {
     await expect(
       prisma.membershipPlan.findUniqueOrThrow({ where: { code: 'GRATUITO' } }),
     ).resolves.toMatchObject({ isDefault: true });
+
+    // Escenario 1 de la matriz comercial: tras el corte, un alta de usuario sin
+    // plan indicado resuelve Gratuito, por el mismo camino que `UsersService`.
+    const access = new AccessService(prisma as unknown as PrismaService);
+    const rol = await access.findRole('MEMBER');
+    await expect(access.resolvePlanCode(undefined, undefined, rol.defaultPlanCode)).resolves.toBe(
+      'GRATUITO',
+    );
   });
 });

@@ -13,6 +13,26 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-05 — Aviso de páginas por vencer, Planes y precios, manuales y matriz de pruebas
+
+- Hecho (rama `feature/avisos-y-productos`, sin desplegar): *Mi saldo* avisa de los lotes que vencen en los próximos 7
+  días de Lima y *Nuevo documento* lo resume en una línea (etapa 5d); pantalla *Planes y precios* (`/productos`) con los
+  cuatro productos; manuales de usuario y de administración en `docs/manuales/`.
+- Hecho: matriz de las 28 pruebas obligatorias en [`comercial/pruebas.md`](../comercial/pruebas.md). Pruebas nuevas:
+  borrar, reemplazar (manual y automático) y vaciar el historial no devuelven páginas, por el camino real de
+  `StatementRetentionService`; la base rechaza un segundo consumo del mismo intento; reutilizar un resultado no aparta ni
+  consume; Profesional sin suscripción, comprado a la vez que una recarga, gastado primero por vencer antes, y fuera del
+  saldo al vencer; tras el corte, un alta sin plan resuelve Gratuito.
+- Hallazgo: hasta el corte (etapa 6) el plan predeterminado de las altas sigue siendo Básica, como dice el informe del
+  corte. El escenario 1 solo se cumple después de `migrate-personal --apply`.
+- Corrección: `tenant-isolation.e2e-spec.ts` fallaba desde `f33cd17` (2026-11-26): el historial pasó a exigir la vista
+  Historial y la prueba entraba con Básica. Nadie lo vio porque solo corre con `RUN_DB_TESTS=1`. Ahora la persona entra
+  con Personal.
+- Verificación: `npm run check` de la API (386 pruebas) y del frontend (475); las cinco suites con PostgreSQL, cada una en su
+  esquema: lotes 10, aislamiento 9, pagos de Personal 2, migración 1, panel comercial 2.
+- Pendiente: autorización para fusionar a `main` y desplegar `eecc-api`; las decisiones abiertas de §21 y §24 de
+  [`tareas-en-curso.md`](../roadmap/tareas-en-curso.md).
+
 ## 2026-12-04 — Documentación comercial pendiente del prompt maestro
 
 - Hecho: [`comercial/README.md`](../comercial/README.md) (catálogo y condiciones sembradas, escenarios, posicionamiento,

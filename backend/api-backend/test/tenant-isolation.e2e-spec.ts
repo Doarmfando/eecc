@@ -238,7 +238,10 @@ describeDatabase('Aislamiento multi-tenant (base real)', () => {
           organizationId: alpha.organizationId,
           userId: user.id,
           roleCode: role,
-          planCode: role === 'ADMIN' ? 'ATLAS' : 'BASICA',
+          // El historial exige la vista Historial (f33cd17): Básica no la tiene, así
+          // que la persona usa Personal, el plan que la incluye.
+          planCode: role === 'ADMIN' ? 'ATLAS' : 'PERSONAL',
+          planExpiresOn: role === 'ADMIN' ? null : new Date('2099-12-31T00:00:00Z'),
         },
       });
       const token = randomBytes(32).toString('base64url');

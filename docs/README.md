@@ -12,6 +12,7 @@ La documentación se organiza por propósito:
 - [`calidad/patrones-de-solucion.md`](calidad/patrones-de-solucion.md): método de solución y autoaprendizaje.
 - [`manuales/usuario.md`](manuales/usuario.md) y [`manuales/administracion.md`](manuales/administracion.md): cómo se usa cada pantalla, para quien convierte y para quien administra cuentas, cobros y precios.
 - [`comercial/README.md`](comercial/README.md): **modelo comercial**: los cuatro productos, precios sembrados y condiciones, escenarios, posicionamiento, rentabilidad preliminar y cómo se evita el abuso de la prueba gratuita.
+- [`comercial/pruebas.md`](comercial/pruebas.md): matriz de las 28 pruebas obligatorias del modelo comercial, qué prueba cubre cada escenario y cómo se corren las que necesitan PostgreSQL.
 - [`despliegue/README.md`](despliegue/README.md): **mapa de producción**: qué está en Railway y qué en Vercel (el frontend está duplicado), cómo se despliega hoy cada pieza y cómo quitar una de las dos copias.
 - [`despliegue/railway.md`](despliegue/railway.md): base de datos y backend en Railway, y qué queda pendiente antes de abrirlo.
 - [`despliegue/vercel.md`](despliegue/vercel.md): el frontend en Vercel, y por qué debe reenviar `/v1` en vez de llamar a la API directamente.

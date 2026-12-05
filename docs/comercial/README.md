@@ -17,6 +17,8 @@ parte de negocio que pide la sección 17 del prompt maestro de la reestructuraci
   existentes (etapa 6, [informe](../roadmap/migracion-a-personal.md)). Hasta entonces, las
   cuentas siguen en sus planes heredados (Gratuito, Básica, Especial, Atlas).
 - No hay pasarela de pagos: todo cobro se confirma a mano (Yape) y lo registra un administrador.
+- Las 28 pruebas obligatorias del prompt maestro, y qué prueba cubre cada una:
+  [`pruebas.md`](pruebas.md).
 
 ## Los cuatro productos
 
