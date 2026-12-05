@@ -4,6 +4,8 @@
  * uno y en el orden en que se gastan (primero el que vence antes).
  */
 
+import { formatCount } from './format';
+
 export type PageLotSource = 'TRIAL' | 'MEMBERSHIP_PERIOD' | 'PURCHASE' | 'ADJUSTMENT';
 
 export interface PageLot {
@@ -170,6 +172,94 @@ export function describirVencimiento(expiresAt: string | null): string {
   // se muestra ese último día, que es lo que una persona entiende por «vence el».
   const ultimoDia = new Date(new Date(expiresAt).getTime() - 1);
   return ultimoDia.toLocaleDateString('es-PE', { dateStyle: 'medium' });
+}
+
+/** Días antes del vencimiento en que se avisa de las páginas que quedan en un lote. */
+export const DIAS_DE_AVISO_DE_VENCIMIENTO = 7;
+
+const ZONA_COMERCIAL = 'America/Lima';
+const MS_POR_DIA = 24 * 60 * 60 * 1000;
+
+/** Día calendario (AAAA-MM-DD) de un instante en Lima, la zona comercial (ADR-0017). */
+export function diaEnLima(instante: Date): string {
+  // `en-CA` da el formato AAAA-MM-DD; la zona la fija el negocio, no el navegador.
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: ZONA_COMERCIAL,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(instante);
+}
+
+function diasEntre(desde: string, hasta: string): number {
+  return Math.round(
+    (Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / MS_POR_DIA,
+  );
+}
+
+export interface LotePorVencer {
+  lote: PageLot;
+  /** Días de Lima hasta su último día de vigencia: 0 si vence hoy, 1 si mañana. */
+  diasRestantes: number;
+}
+
+/**
+ * Lotes vigentes con páginas disponibles cuyo último día cae dentro de los
+ * próximos `dias` días de Lima, en el orden en que llegan (la API ya los manda
+ * en orden FEFO). Los que no vencen, los agotados y los ya vencidos no avisan.
+ */
+export function lotesPorVencer(
+  lotes: readonly PageLot[],
+  ahora: Date = new Date(),
+  dias: number = DIAS_DE_AVISO_DE_VENCIMIENTO,
+): LotePorVencer[] {
+  const hoy = diaEnLima(ahora);
+  const resultado: LotePorVencer[] = [];
+  for (const lote of lotes) {
+    if (lote.expiresAt === null || lote.available <= 0) {
+      continue;
+    }
+    const fin = new Date(lote.expiresAt).getTime();
+    if (Number.isNaN(fin) || fin <= ahora.getTime()) {
+      continue;
+    }
+    // `expiresAt` es el primer instante sin vigencia: el último día es el anterior.
+    const diasRestantes = diasEntre(hoy, diaEnLima(new Date(fin - 1)));
+    if (diasRestantes <= dias) {
+      resultado.push({ lote, diasRestantes });
+    }
+  }
+  return resultado;
+}
+
+/** «hoy», «mañana» o «en 5 días». */
+export function describirDiasRestantes(dias: number): string {
+  if (dias <= 0) {
+    return 'hoy';
+  }
+  if (dias === 1) {
+    return 'mañana';
+  }
+  return `en ${String(dias)} días`;
+}
+
+/** «1 página» o «120 páginas». */
+export function describirPaginas(cantidad: number): string {
+  return cantidad === 1 ? '1 página' : `${formatCount(cantidad)} páginas`;
+}
+
+/**
+ * Una línea con el lote que vence primero dentro del plazo de aviso, para donde
+ * ya se muestra el saldo: «120 páginas vencen mañana». Nulo si nada vence pronto.
+ */
+export function proximoVencimiento(lotes: readonly PageLot[], ahora?: Date): string | null {
+  const [primero] = lotesPorVencer(lotes, ahora);
+  if (!primero) {
+    return null;
+  }
+  const { lote, diasRestantes } = primero;
+  const verbo = lote.available === 1 ? 'vence' : 'vencen';
+  return `${describirPaginas(lote.available)} ${verbo} ${describirDiasRestantes(diasRestantes)}`;
 }
 
 /** Fecha corta de un instante en la zona del navegador (el inicio de un periodo, por ejemplo). */

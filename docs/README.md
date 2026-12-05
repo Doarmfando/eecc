@@ -10,6 +10,7 @@ La documentación se organiza por propósito:
 - [`_base_de_datos.md`](_base_de_datos.md): PostgreSQL, Prisma, modelo lógico, seguridad, migraciones y retención.
 - [`calidad/fallos-y-trampas.md`](calidad/fallos-y-trampas.md): riesgos confirmados o previstos.
 - [`calidad/patrones-de-solucion.md`](calidad/patrones-de-solucion.md): método de solución y autoaprendizaje.
+- [`manuales/usuario.md`](manuales/usuario.md) y [`manuales/administracion.md`](manuales/administracion.md): cómo se usa cada pantalla, para quien convierte y para quien administra cuentas, cobros y precios.
 - [`comercial/README.md`](comercial/README.md): **modelo comercial**: los cuatro productos, precios sembrados y condiciones, escenarios, posicionamiento, rentabilidad preliminar y cómo se evita el abuso de la prueba gratuita.
 - [`despliegue/README.md`](despliegue/README.md): **mapa de producción**: qué está en Railway y qué en Vercel (el frontend está duplicado), cómo se despliega hoy cada pieza y cómo quitar una de las dos copias.
 - [`despliegue/railway.md`](despliegue/railway.md): base de datos y backend en Railway, y qué queda pendiente antes de abrirlo.

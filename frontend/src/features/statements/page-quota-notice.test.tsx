@@ -87,6 +87,25 @@ describe('PageQuotaNotice', () => {
     expect(screen.getByRole('link', { name: 'Ver mi saldo' })).toHaveAttribute('href', '/saldo');
   });
 
+  it('avisa en la misma línea si algunas páginas vencen pronto', async () => {
+    // Solo se fija la fecha: los temporizadores siguen siendo reales para las consultas.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-13T15:00:00.000Z'));
+      stubSaldo(38, 40);
+      const { container } = renderWithProviders(<PageQuotaNotice selectedFile={null} />, {
+        usuario: BASIC_USER,
+      });
+
+      // El periodo termina el 15 a medianoche de Lima: su último día es el 14.
+      await waitFor(() => {
+        expect(container.textContent).toMatch(/Ojo: 38 páginas vencen mañana\./);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('mientras cuenta las páginas de un archivo pesado, avisa que está analizando', async () => {
     stubSaldo(10);
     let resolver: (paginas: number) => void = () => undefined;

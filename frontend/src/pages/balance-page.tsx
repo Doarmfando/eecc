@@ -8,6 +8,7 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSupportPhone } from '@/features/access/queries';
+import { ExpiringLotsNotice } from '@/features/balance/expiring-lots-notice';
 import { PageHistory } from '@/features/balance/page-history';
 import { PageLotsList } from '@/features/balance/page-lots-list';
 import { PersonalCard } from '@/features/balance/personal-card';
@@ -138,6 +139,7 @@ export function BalancePage(): ReactNode {
                 Puedes seguir usando las páginas que compraste aparte hasta que venzan.
               </Alert>
             ) : null}
+            <ExpiringLotsNotice lotes={saldo.data.lots} />
             <PageLotsList lotes={saldo.data.lots} vacio="No te quedan páginas disponibles." />
           </>
         ) : null}

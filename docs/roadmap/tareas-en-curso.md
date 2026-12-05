@@ -511,7 +511,7 @@ calendario en diciembre de 2026)
     estado al día; ADR-0018 queda marcado como reemplazado en parte (2026-12-04).
 - Brechas frente al prompt maestro (revisión del 2026-12-04; el código de las etapas 1–5c y 7 ya está
   en producción desde ese día, pero `PERSONAL` sigue retirado hasta el corte de la etapa 6):
-  - [ ] §10: avisar antes de que caduquen los saldos (es la etapa 5d).
+  - [x] §10: aviso de páginas por vencer en *Mi saldo* y en *Nuevo documento* (etapa 5d, primera mitad).
   - [ ] §16: matriz de las 28 pruebas obligatorias. Hay pruebas sueltas, pero no una matriz que las
     recorra y diga cuáles cubre cada una.
   - [x] §12: ~~faltan conversión, productos más vendidos y margen por producto~~. Error de la revisión: ya
@@ -520,13 +520,12 @@ calendario en diciembre de 2026)
     en `eecc-api`, que hoy está vacía.
   - [?] ¿Definir `COMMERCIAL_ESTIMATED_COST_PEN_PER_PAGE` (p. ej. 0.00232056, el costo observado en
     `comercial/README.md`) para que el panel muestre márgenes? Redespliega `eecc-api`; necesita autorización.
-  - [ ] §13 y §14: no hay una vista que presente los cuatro productos con su posicionamiento («Entiende
-    tu dinero…», «Paga únicamente por la capacidad…», etc.). Hoy solo aparecen en *Mi saldo*
-    (`personal-card.tsx`) y en el aviso de función bloqueada (`plan-gate.tsx`).
+  - [x] §13 y §14: pantalla *Planes y precios* (`/productos`) con los cuatro productos, su mensaje y los
+    precios del catálogo; Personal aparece como «Próximamente» mientras siga retirado.
   - [x] §17, primera parte: diccionario de datos y diagrama entidad-relación de las tablas comerciales
     (`_base_de_datos.md`), catálogo, condiciones, escenarios, posicionamiento y rentabilidad preliminar
     ([`comercial/README.md`](../comercial/README.md)), y ADR-0018 marcado como reemplazado en parte.
-  - [ ] §17, lo que falta: manual de usuario y manual administrativo.
+  - [x] §17: manual de usuario y manual administrativo ([`manuales/`](../manuales/usuario.md)).
   - [x] §3.1: abuso de la prueba gratuita documentado en `comercial/README.md` (sin registro abierto,
     dominios permitidos, una prueba por persona, tope por PDF; qué añadir si se abre el registro).
   - [ ] §3.2 y §18: renovación automática con pasarela de pagos. No se considera hecha mientras no haya

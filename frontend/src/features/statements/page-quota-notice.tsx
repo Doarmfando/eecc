@@ -8,7 +8,7 @@ import { Alert } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
 import type { MonthlyUsage } from '@/lib/api-client';
 import { formatCount } from '@/lib/format';
-import { describirFecha, paginasCompradas } from '@/lib/page-balance';
+import { describirFecha, paginasCompradas, proximoVencimiento } from '@/lib/page-balance';
 import { countPdfPages } from '@/lib/pdf-pages';
 
 import { useMonthlyUsage } from './queries';
@@ -166,9 +166,13 @@ export function PageQuotaNotice({ selectedFile }: { selectedFile: File | null })
     );
   }
 
+  const vencePronto = proximoVencimiento(saldo.lots);
   return (
     <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">
       Te quedan <strong>{formatCount(disponible)}</strong> páginas ({desglose(saldo)}).{' '}
+      {vencePronto ? (
+        <strong className="font-medium text-warning-foreground">Ojo: {vencePronto}. </strong>
+      ) : null}
       <Link to="/saldo" className="underline">
         Ver mi saldo
       </Link>

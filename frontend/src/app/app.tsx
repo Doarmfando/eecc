@@ -5,6 +5,7 @@ import {
   FileClock,
   Gem,
   Home,
+  Tag,
   Users,
   Wallet,
   type LucideIcon,
@@ -32,6 +33,7 @@ import { LoginPage } from '@/pages/login-page';
 import { MemberDetailPage } from '@/pages/member-detail-page';
 import { MembersPage } from '@/pages/members-page';
 import { PlansPage } from '@/pages/plans-page';
+import { ProductsPage } from '@/pages/products-page';
 import { UploadPage } from '@/pages/upload-page';
 
 import { createQueryClient } from './query-client';
@@ -89,6 +91,8 @@ const ENLACES: Enlace[] = [
   },
   // Para todas las membresías: el saldo y cómo comprar no dependen de las vistas (ADR-0019).
   { to: '/saldo', etiqueta: 'Mi saldo', Icono: Wallet },
+  // Los cuatro productos con su precio, para cualquier membresía (prompt maestro §13 y §14).
+  { to: '/productos', etiqueta: 'Planes y precios', Icono: Tag },
 ];
 
 /**
@@ -401,6 +405,14 @@ function Contenido(): ReactNode {
         element={
           <Protegida>
             <BalancePage />
+          </Protegida>
+        }
+      />
+      <Route
+        path="/productos"
+        element={
+          <Protegida>
+            <ProductsPage />
           </Protegida>
         }
       />
