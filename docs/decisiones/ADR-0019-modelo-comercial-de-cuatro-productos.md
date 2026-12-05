@@ -8,7 +8,7 @@
   días pasa a ser un saldo en lotes ([«Saldo en lotes y consumo FEFO»](#saldo-en-lotes-y-consumo-fefo)).
   La «recarga Atlas» manual (`monthly_page_quota_override`) solo sobrevive en las cuentas heredadas,
   hasta el corte a Personal.
-- En producción desde el 2026-12-04 (`a2873b4`), salvo el corte de cuentas existentes (etapa 6).
+- En producción desde el 2026-12-04 (`a2873b4`; los avisos de la etapa 5d, desde el 2026-12-05 con `009e40c`), salvo el corte de cuentas existentes (etapa 6).
 
 ## Contexto
 
@@ -171,7 +171,7 @@ Plan completo en [`tareas-en-curso.md`](../roadmap/tareas-en-curso.md) §21.
 | 2b, 4 | Lotes de páginas, FEFO, compras registradas por un administrador | En producción (2026-12-04)         |
 | 5     | Saldo, cotización e historiales comerciales                      | En producción (2026-12-04)         |
 | 5c    | Restricción de vistas de Personal al vencer                      | En producción (2026-12-04)         |
-| 5d    | Avisos de lotes por vencer                                       | Hecha y en `main` (2026-12-05); sin desplegar en Railway |
+| 5d    | Avisos de lotes por vencer                                       | En producción (2026-12-05)         |
 | 6     | Migración de clientes: Básica/Especial → Personal, renombre      | Candidatos compatibles ensayados localmente. Excepciones y corte en producción pendientes (requiere autorización). |
 | 7     | Panel comercial con métricas                                     | En producción (2026-12-04). Los márgenes requieren `COMMERCIAL_ESTIMATED_COST_PEN_PER_PAGE`, hoy vacía. |
 

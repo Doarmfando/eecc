@@ -569,6 +569,9 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
 
 - [x] Desplegar en Railway lo que faltaba: `eecc-api` desde `a2873b4`, con las migraciones comerciales
   aplicadas (`745a1e2a`, `SUCCESS`). El worker no había cambiado.
+- [x] 2026-12-05: desplegar `eecc-api` desde `009e40c` (aviso de páginas por vencer, *Planes y precios*):
+  `ae037d56`, `SUCCESS`. Sin migraciones nuevas y sin cambios en el worker. Las dos copias del frontend
+  vuelven a servir la misma versión.
 - [x] `frontend/vercel.json` apuntaba a un dominio inexistente; corregido en `bb941d2`
   (`eecc.vercel.app/health` 200).
 - [x] Documentar dónde vive cada cosa: mapa de producción, `CLAUDE.md` y avisos en `railway.md` y `vercel.md`.
