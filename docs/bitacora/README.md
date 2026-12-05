@@ -13,6 +13,20 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-04 — Documentación comercial pendiente del prompt maestro
+
+- Hecho: [`comercial/README.md`](../comercial/README.md) (catálogo y condiciones sembradas, escenarios, posicionamiento,
+  rentabilidad preliminar, abuso de la prueba gratuita); diccionario de datos y diagrama entidad-relación de las tablas
+  comerciales en `_base_de_datos.md`; ADR-0019 con «Saldo en lotes y consumo FEFO» y su estado al día; ADR-0018 marcado como
+  reemplazado en parte.
+- Verificación: cada afirmación se contrastó con el código: `compararFefo`, `disponible` y `ESTADOS_QUE_CONSUMEN`, el
+  sembrado de `20261126142345_catalogo_comercial`, `auth.controller.ts` sin registro abierto y `schema.prisma`.
+  `COMMERCIAL_ESTIMATED_COST_PEN_PER_PAGE` está vacía en producción, así que el panel no muestra márgenes.
+- Hallazgo: `BOOTSTRAP_SUPER_ADMINS` y `BOOTSTRAP_ADMIN_PASSWORD` siguen definidas en `eecc-api`, aunque §11 daba la primera
+  por retirada.
+- Pendiente: manuales de usuario y administrativo; indicadores del panel; aviso de lotes por vencer; vista de los cuatro
+  productos; matriz de 28 pruebas.
+
 ## 2026-12-04 — Mapa de producción y frontend duplicado
 
 - Hecho: [`despliegue/README.md`](../despliegue/README.md) documenta qué corre dónde. Todo está en la cuenta Fortex. La

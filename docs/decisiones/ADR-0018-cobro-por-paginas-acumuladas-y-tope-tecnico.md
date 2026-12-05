@@ -1,6 +1,12 @@
 # ADR-0018: Cobro por páginas acumuladas al mes, prueba única y tope técnico separado del de cobro
 
-- Estado: Aceptada
+- Estado: Aceptada; **reemplazada en parte por [ADR-0019](ADR-0019-modelo-comercial-de-cuatro-productos.md)**.
+  Las páginas ya no se cuentan en una ventana móvil de 30 días: se descuentan de lotes con vencimiento
+  propio, en orden FEFO, y el periodo de la membresía empieza en su activación o renovación.
+  `monthly_page_quota` (y `monthly_page_quota_override` en las cuentas heredadas) solo decide el tamaño
+  del lote de cada periodo. **Siguen vigentes:** el tope técnico por documento
+  (`max_pages_per_document`), la prueba única (`trial_used_at` no vuelve a nulo), el registro de consumo
+  independiente del historial y la reserva de páginas contra subidas simultáneas (anexos del 2026-11-26).
 - Fecha: 2026-11-17
 - Amplía: [ADR-0016](ADR-0016-roles-y-membresias-como-catalogo.md) (crea el catálogo de planes
   y usa `max_pages_per_document` a la vez como seguridad y como cobro) y

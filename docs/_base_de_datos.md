@@ -49,7 +49,7 @@ Dos adiciones respecto al diseño conceptual, decididas al escribirlo:
 | --- | --- | --- |
 | `users` | Identidad del usuario | `id`, `email_normalized`, `status`, timestamps |
 | `organizations` | Tenant/empresa | `id`, `display_name`, `status`, política de retención, timestamps |
-| `organization_memberships` | Relación usuario-organización: rol y membresía de cada persona | `organization_id`, `user_id`, `role_code`, `plan_code`, `plan_changed_at`, `plan_expires_on` (último día de vigencia, nulo si no vence; ADR-0017), `trial_used_at` (cuándo gastó la prueba única de un plan `trial_one_time`, nulo si no la ha usado; ADR-0018), `status`, timestamps |
+| `organization_memberships` | Relación usuario-organización: rol y membresía de cada persona | `organization_id`, `user_id`, `role_code`, `plan_code`, `plan_changed_at`, `plan_expires_on` (último día de vigencia, nulo si no vence; ADR-0017), `trial_used_at` (cuándo gastó la prueba única de un plan `trial_one_time`, nulo si no la ha usado; ADR-0018), `monthly_page_quota_override` (recarga manual heredada: reemplaza las páginas del periodo hasta el corte a Personal; ADR-0018), `period_anchor_at` (desde cuándo corren los periodos de la membresía; ADR-0019), `personal_renewal_cancelled_at` (cuándo se canceló la renovación de Personal), `status`, timestamps |
 | `api_keys` | Credencial de servicio con alcance de organización | `organization_id`, `label`, `token_hash`, `status`, `last_used_at` |
 
 ### Roles y membresías (catálogos, ADR-0016)
@@ -59,7 +59,7 @@ Dos adiciones respecto al diseño conceptual, decididas al escribirlo:
 | `roles` | Rol dentro de una organización | `code`, `name`, `description`, `rank` (jerarquía), `default_plan_code`, `plan_expiry_required` (si su membresía vence), `is_system` |
 | `permissions` | Acción administrable que un rol concede | `code`, `description` |
 | `role_permissions` | Qué permisos tiene cada rol | `role_code`, `permission_code` |
-| `membership_plans` | Tipo de membresía y sus límites | `code`, `name`, `max_retained_statements`, `max_pages_per_document` (tope técnico de seguridad por PDF, nulo: sin tope), `monthly_page_quota` (páginas acumuladas al mes que decide el cobro, nulo: sin tope fijo, se cotiza; ADR-0018), `trial_one_time` (la prueba no se renueva cada mes), `is_default`, `is_active`, `sort_order` |
+| `membership_plans` | Tipo de membresía y sus límites | `code`, `name`, `max_retained_statements`, `max_pages_per_document` (tope técnico de seguridad por PDF, nulo: sin tope), `monthly_page_quota` (páginas acumuladas al mes que decide el cobro, nulo: sin tope fijo, se cotiza; ADR-0018), `trial_one_time` (la prueba no se renueva cada mes), `price_amount` (precio publicado en `DECIMAL(10,2)`, nulo si no se vende por catálogo) y `currency` (ADR-0019), `is_default`, `is_active`, `sort_order` |
 | `features` | Vista que un plan habilita además de convertir | `code`, `description` |
 | `plan_features` | Qué vistas incluye cada plan | `plan_code`, `feature_code` |
 
@@ -85,6 +85,46 @@ un plan se retira con `is_active = false` y quien lo tiene lo conserva.
 | --- | --- | --- |
 | `audit_events` | Registro append-only de acciones relevantes | organización, actor, acción, entidad, `request_id`, metadata permitida, fecha |
 | `outbox_events` | Publicación fiable de eventos posteriores a una transacción | agregado, tipo, payload versionado, fecha/publicación |
+
+### Comercial: saldo, consumo y ventas (ADR-0019)
+
+Reglas de negocio en [`comercial/README.md`](comercial/README.md); decisiones en
+[ADR-0019](decisiones/ADR-0019-modelo-comercial-de-cuatro-productos.md) y en los anexos del
+2026-11-26 de [ADR-0018](decisiones/ADR-0018-cobro-por-paginas-acumuladas-y-tope-tecnico.md).
+Todas pertenecen a una organización y se borran con ella (`ON DELETE CASCADE`). Al borrar una
+persona, sus filas se conservan con `user_id` en nulo: son evidencia comercial.
+
+| Tabla | Propósito | Campos principales |
+| --- | --- | --- |
+| `commercial_products` | Catálogo de productos de saldo (Recargas y Profesional). No son membresías: se apilan y no habilitan vistas | `code` (PK), `name`, `description`, `pricing` (`PER_PAGE` o `PACKAGE`), `page_quantity` (solo `PACKAGE`), `minimum_pages` (solo `PER_PAGE`), `price` `DECIMAL(10,2)` (del paquete o de una página), `currency`, `validity_days`, `is_active`, `sort_order`, timestamps. La restricción `commercial_products_pricing_shape` exige el dato de su forma de precio y no el de la otra |
+| `page_lots` | Un lote de páginas con vigencia propia: la prueba, el periodo de una membresía, una compra o un ajuste | `id`, `organization_id`, `user_id`, `source` (`TRIAL`, `MEMBERSHIP_PERIOD`, `PURCHASE`, `ADJUSTMENT`), `plan_code` (prueba y periodo), `product_code` (compra), `period_key` (`TRIAL` o `PERIOD:<día>`, impide duplicar; nulo en compras), `quantity`, `carried_over_pages` (consumo previo a los lotes, solo en el primer periodo tras la migración), `starts_at`, `expires_at` (nulo: no vence), `price_paid` y `currency` (copiados del catálogo al comprar), `payment_reference` (p. ej. operación de Yape), `note`, `registered_by_id`, `created_at`. Único: (`organization_id`, `user_id`, `period_key`) |
+| `page_reservations` | Techo de páginas apartado por una subida antes de llamar al worker | `id`, `organization_id`, `user_id`, `pages` (el techo enviado como `max_pages`, no las páginas reales), `status` (`PENDING`, `COMMITTED`, `RELEASED`), `created_at`, `settled_at` |
+| `page_lot_allocations` | Cuánto aparta y consume cada reserva de cada lote (reparto FEFO) | `id`, `reservation_id`, `lot_id`, `reserved_pages`, `consumed_pages` (nulo hasta confirmar). Único: (`reservation_id`, `lot_id`) |
+| `page_consumption_entries` | Registro inmutable de páginas consumidas, independiente del historial documental: borrar un documento no lo toca | `id`, `organization_id`, `user_id`, `job_attempt_id`, `statement_id` (ambos en nulo si se borran), `page_count` (copia inmutable), `occurred_at`, `counted_status` (`SUCCEEDED` o `NEEDS_REVIEW`), `reservation_id`, `created_at`. Único: (`organization_id`, `job_attempt_id`): un intento no se cuenta dos veces |
+| `personal_payments` | Un periodo pagado de ATLAS Personal, confirmado a mano | Ver [Pagos de ATLAS Personal](#pagos-de-atlas-personal) |
+
+```mermaid
+erDiagram
+  organizations ||--o{ page_lots : tiene
+  organizations ||--o{ page_reservations : tiene
+  organizations ||--o{ page_consumption_entries : tiene
+  organizations ||--o{ personal_payments : tiene
+  users |o--o{ page_lots : "dueño (SET NULL)"
+  users |o--o{ page_reservations : "SET NULL"
+  users |o--o{ page_consumption_entries : "SET NULL"
+  membership_plans |o--o{ page_lots : "prueba y periodo (RESTRICT)"
+  commercial_products |o--o{ page_lots : "compra (RESTRICT)"
+  page_reservations ||--o{ page_lot_allocations : reparte
+  page_lots ||--o{ page_lot_allocations : "aporta (NO ACTION)"
+  page_reservations |o--o{ page_consumption_entries : "confirma (SET NULL)"
+  job_attempts |o--o{ page_consumption_entries : "SET NULL"
+  statements |o--o{ page_consumption_entries : "SET NULL"
+  organization_memberships |o--o{ personal_payments : "SET NULL"
+```
+
+Un plan o un producto con lotes no se borra (`RESTRICT`): se retira con `is_active = false`.
+`page_lot_allocations → page_lots` es `NO ACTION` y no `RESTRICT` para que, al borrar una
+organización, lotes y reservas caigan en la misma sentencia y la comprobación espere al final.
 
 ## Relaciones y aislamiento
 

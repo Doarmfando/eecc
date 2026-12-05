@@ -4,9 +4,11 @@
 - Fecha: 2026-11-26
 - Amplía: [ADR-0016](ADR-0016-roles-y-membresias-como-catalogo.md) (el catálogo de membresías
   vive en la base) y [ADR-0018](ADR-0018-cobro-por-paginas-acumuladas-y-tope-tecnico.md) (cobro
-  por páginas acumuladas). Cuando el saldo pase a lotes de páginas, este ADR reemplazará la parte
-  de cobro de ADR-0018: el tope mensual único y la «recarga Atlas» manual
-  (`monthly_page_quota_override`).
+  por páginas acumuladas). **Reemplaza la parte de cobro de ADR-0018**: la ventana móvil de 30
+  días pasa a ser un saldo en lotes ([«Saldo en lotes y consumo FEFO»](#saldo-en-lotes-y-consumo-fefo)).
+  La «recarga Atlas» manual (`monthly_page_quota_override`) solo sobrevive en las cuentas heredadas,
+  hasta el corte a Personal.
+- En producción desde el 2026-12-04 (`a2873b4`), salvo el corte de cuentas existentes (etapa 6).
 
 ## Contexto
 
@@ -83,6 +85,41 @@ desde que la membresía se activa o se renueva, no por mes calendario. Encaja co
 cada periodo pagado» y con cómo hoy se pone la vigencia al cobrar por Yape. Cancelar no corta el
 periodo ya pagado; al vencer Personal se conservan las páginas vigentes de Recargas y Profesional.
 
+### Saldo en lotes y consumo FEFO
+
+El saldo no es un contador global: es la suma de los lotes vigentes de la persona dentro de su
+organización (`page_lots`). Cada lote guarda de dónde sale, cuántas páginas trae, desde y hasta
+cuándo vale, y, si es una compra, lo que se cobró y la referencia del pago.
+
+| Origen (`source`)   | Qué es                                                   | Vence                         | Se apila |
+| ------------------- | -------------------------------------------------------- | ----------------------------- | -------- |
+| `TRIAL`             | La prueba gratuita: una vez por persona                  | No vence                      | No (`period_key = 'TRIAL'`) |
+| `MEMBERSHIP_PERIOD` | Lo que incluye la membresía en un periodo                | Al terminar el periodo        | No (`period_key = 'PERIOD:<día>'`) |
+| `PURCHASE`          | Una compra de Recargas o Profesional                     | A los `validity_days` del producto | Sí |
+| `ADJUSTMENT`        | Ajuste administrativo. Reservado: hoy ningún flujo lo crea (los ajustes pactados esperan la etapa 6) | Según el ajuste | Sí |
+
+- **Disponible de un lote** = `quantity` − consumido − apartado (`disponible` en `page-lots.ts`).
+  Lo consumido es `carried_over_pages` más lo confirmado por subidas; lo apartado es lo reservado
+  por subidas que todavía no terminan. Ambos salen de `page_lot_allocations`, no de un campo que
+  se actualice a mano.
+- **Orden FEFO** (`compararFefo` en `page-lots.ts`): primero el lote que vence antes y al final los
+  que no vencen. A igual vencimiento, el que empezó antes; después, el creado antes; el `id` desempata
+  para que el orden sea siempre el mismo.
+- **Reserva y confirmación.** Al subir un PDF, la reserva aparta el techo de páginas repartido entre
+  lotes en orden FEFO (`repartirFefo`). Al volver del worker, lo realmente consumido se reparte otra
+  vez en orden FEFO entre lo apartado (`distribuirConsumo`): si el PDF trajo menos páginas que el
+  techo, lo que sobra vuelve primero a los lotes que vencen después. Si la subida falla, la reserva
+  se libera entera.
+- **El lote del periodo se crea al usarse**, dentro de la misma transacción de la reserva
+  (`createMany` con `skipDuplicates` sobre `period_key`). No depende de tareas programadas, y el
+  vencimiento se evalúa en el backend en cada reserva: un lote vencido simplemente deja de sumar.
+- **Nada se inventa.** `carried_over_pages` solo aparece en el primer periodo de cada persona tras
+  la migración, con lo que el registro de consumo dice que ya había gastado en ese periodo.
+- Borrar o reemplazar documentos no devuelve páginas: el consumo vive en `page_consumption_entries`
+  y en las asignaciones, no en el historial documental (anexo de ADR-0018).
+
+Diccionario de datos de estas tablas: [`_base_de_datos.md`](../_base_de_datos.md#comercial-saldo-consumo-y-ventas-adr-0019).
+
 ### «ATLAS» queda solo como marca comercial
 
 El plan interno de administradores, que hoy se llama `ATLAS` y no tiene tope, se renombra para que
@@ -130,12 +167,13 @@ Plan completo en [`tareas-en-curso.md`](../roadmap/tareas-en-curso.md) §21.
 | ----- | ---------------------------------------------------------------- | ---------------------------------- |
 | 1     | Registro de consumo independiente del historial                  | Hecha (anexo ADR-0018)             |
 | 2     | Reserva de páginas contra subidas simultáneas                    | Hecha (anexo ADR-0018)             |
-| 3     | Catálogo de productos de saldo y precios (este ADR)              | Hecha                              |
-| 2b, 4 | Lotes de páginas, FEFO, compras registradas por un administrador | Implementada en la rama           |
-| 5     | Saldo, cotización e historiales comerciales                      | Implementada en la rama           |
-| 5c    | Restricción de vistas de Personal al vencer                      | Implementada en la rama           |
-| 6     | Migración de clientes: Básica/Especial → Personal, renombre      | Candidatos compatibles ensayados localmente. Excepciones y producción pendientes. |
-| 7     | Panel comercial con métricas                                     | Implementado en la rama con las fuentes registradas. |
+| 3     | Catálogo de productos de saldo y precios (este ADR)              | En producción (2026-12-04)         |
+| 2b, 4 | Lotes de páginas, FEFO, compras registradas por un administrador | En producción (2026-12-04)         |
+| 5     | Saldo, cotización e historiales comerciales                      | En producción (2026-12-04)         |
+| 5c    | Restricción de vistas de Personal al vencer                      | En producción (2026-12-04)         |
+| 5d    | Avisos de lotes por vencer                                       | Pendiente                          |
+| 6     | Migración de clientes: Básica/Especial → Personal, renombre      | Candidatos compatibles ensayados localmente. Excepciones y corte en producción pendientes (requiere autorización). |
+| 7     | Panel comercial con métricas                                     | En producción (2026-12-04); faltan indicadores (§21 de la lista de tareas). |
 
 ## Criterio de revisión
 

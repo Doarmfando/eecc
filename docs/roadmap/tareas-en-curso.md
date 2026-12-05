@@ -297,6 +297,10 @@ calendario en diciembre de 2026)
 - [x] Bitácora, trampas, Railway; commit y push.
 - [ ] Del responsable: cambiar las contraseñas iniciales, poner teléfono y fechas reales,
   decidir quién pasa a Atlas, retirar `BOOTSTRAP_ADMIN_PASSWORD`, activar copias.
+- [ ] Corrección del 2026-12-04: `BOOTSTRAP_SUPER_ADMINS` y `BOOTSTRAP_ADMIN_PASSWORD` **siguen definidas**
+  en `eecc-api` (comprobado con `railway variables`, solo los nombres). El arranque del 2026-12-04 lo
+  avisa: «Retira BOOTSTRAP_SUPER_ADMINS del entorno». Retirarlas requiere autorización, porque cambiar
+  variables redespliega el servicio.
 
 ## 12. Ajuste visual (mensaje 10)
 
@@ -503,8 +507,8 @@ calendario en diciembre de 2026)
   - [x] **7. Panel comercial con métricas.** Ingresos confirmados, créditos, intentos y consumo
     atribuido, filtros y CSV. Los costos y márgenes se estiman solo con un costo por página
     configurado. Implementado y verificado en la rama local.
-  - [ ] **8. ADR nuevo del modelo de cuatro productos** (reemplaza la mayor parte de ADR-0018).
-    Ya existe ADR-0019 con el modelo y las decisiones; se completa con lotes y migración.
+  - [x] **8. ADR del modelo de cuatro productos.** ADR-0019 suma «Saldo en lotes y consumo FEFO» y su
+    estado al día; ADR-0018 queda marcado como reemplazado en parte (2026-12-04).
 - Brechas frente al prompt maestro (revisión del 2026-12-04; el código de las etapas 1–5c y 7 ya está
   en producción desde ese día, pero `PERSONAL` sigue retirado hasta el corte de la etapa 6):
   - [ ] §10: avisar antes de que caduquen los saldos (es la etapa 5d).
@@ -516,13 +520,12 @@ calendario en diciembre de 2026)
   - [ ] §13 y §14: no hay una vista que presente los cuatro productos con su posicionamiento («Entiende
     tu dinero…», «Paga únicamente por la capacidad…», etc.). Hoy solo aparecen en *Mi saldo*
     (`personal-card.tsx`) y en el aviso de función bloqueada (`plan-gate.tsx`).
-  - [ ] §17: faltan el manual de usuario, el manual administrativo, el diccionario de datos y el modelo
-    entidad-relación de las tablas nuevas (`docs/_base_de_datos.md` no menciona `page_lots`,
-    `page_lot_allocations`, `commercial_products`, `page_reservations` ni `page_consumption_entries`),
-    la rentabilidad preliminar y el posicionamiento comercial. ADR-0018 no está marcado como
-    reemplazado en parte.
-  - [ ] §3.1: documentar cómo se evita el abuso de la prueba gratuita (hoy no hay registro abierto: las
-    altas las hace un administrador).
+  - [x] §17, primera parte: diccionario de datos y diagrama entidad-relación de las tablas comerciales
+    (`_base_de_datos.md`), catálogo, condiciones, escenarios, posicionamiento y rentabilidad preliminar
+    ([`comercial/README.md`](../comercial/README.md)), y ADR-0018 marcado como reemplazado en parte.
+  - [ ] §17, lo que falta: manual de usuario y manual administrativo.
+  - [x] §3.1: abuso de la prueba gratuita documentado en `comercial/README.md` (sin registro abierto,
+    dominios permitidos, una prueba por persona, tope por PDF; qué añadir si se abre el registro).
   - [ ] §3.2 y §18: renovación automática con pasarela de pagos. No se considera hecha mientras no haya
     pasarela; hoy el cobro es manual por Yape.
 - [x] Decisiones del responsable del producto (2026-11-26), elegidas en el chat:
