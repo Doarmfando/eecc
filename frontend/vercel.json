@@ -5,6 +5,11 @@
   "framework": "vite",
   "redirects": [
     {
+      "source": "/",
+      "destination": "https://eecc-api-production-c75cc0b1.up.railway.app/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "destination": "https://eecc-api-production-c75cc0b1.up.railway.app/:path*",
       "permanent": false
