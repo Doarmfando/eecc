@@ -13,6 +13,14 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-05 — Swagger fuera de producción
+
+- Hecho: la API solo publica Swagger (`/docs`) fuera de producción (`publicarDocumentacionDeLaApi`). En Railway, con
+  `NODE_ENV=production`, `/docs` responde 404; en local sigue disponible. Lo pidió el usuario: no debe haber documentación
+  pública de la API en producción por ahora.
+- Verificación: `npm run check` de la API (388 pruebas); tras desplegar, `/docs` y `/docs-json` en producción dan 404 y la
+  aplicación carga.
+
 ## 2026-12-05 — Baja de la copia del frontend en Vercel
 
 - Hecho: con autorización del usuario, se quitó la copia de Vercel. `frontend/vercel.json` redirige toda ruta de

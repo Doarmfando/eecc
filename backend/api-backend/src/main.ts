@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { AppModule } from './app.module';
+import { publicarDocumentacionDeLaApi } from './common/http/api-docs';
 import { SanitizedExceptionFilter } from './common/http/sanitized-exception.filter';
 import { crearFallbackDeAplicacion } from './common/http/spa-fallback';
 import { parseCorsOrigins, type AppConfig } from './config/app-config';
@@ -48,16 +49,21 @@ async function bootstrap(): Promise<void> {
   );
   app.useGlobalFilters(new SanitizedExceptionFilter());
 
-  const document = SwaggerModule.createDocument(
-    app,
-    new DocumentBuilder()
-      .setTitle('EECC API')
-      .setDescription('Conversor de estados de cuenta bancarios')
-      .setVersion('0.1.0')
-      .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'apiKey')
-      .build(),
-  );
-  SwaggerModule.setup('docs', app, document);
+  // Swagger solo fuera de producción: ver `publicarDocumentacionDeLaApi`.
+  if (publicarDocumentacionDeLaApi(config.get('NODE_ENV', { infer: true }))) {
+    const document = SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder()
+        .setTitle('EECC API')
+        .setDescription('Conversor de estados de cuenta bancarios')
+        .setVersion('0.1.0')
+        .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'apiKey')
+        .build(),
+    );
+    SwaggerModule.setup('docs', app, document);
+  } else {
+    logger.log('Documentación de la API (/docs) desactivada en producción');
+  }
 
   // El frontend se registra antes que el enrutador de Nest. No puede ir después:
   // Nest atiende él mismo las rutas que no reconoce y devuelve un 404, así que un

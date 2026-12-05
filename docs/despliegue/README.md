@@ -14,7 +14,6 @@ Railway o Vercel. Estado verificado el 2026-12-05.
 | --- | --- | --- |
 | <https://eecc-api-production-c75cc0b1.up.railway.app> | **La aplicación**: la página y, en `/v1`, la API | Las personas usuarias. Es la dirección que se comparte |
 | <https://eecc-api-production-c75cc0b1.up.railway.app/health> | Comprobación de vida; responde `{"status":"ok"}` | Railway y quien diagnostica |
-| <https://eecc-api-production-c75cc0b1.up.railway.app/docs> | Documentación de la API (Swagger UI). Hoy es pública | Desarrollo |
 | <https://eecc.vercel.app> | Dirección vieja. Redirige a la aplicación (307), con la misma ruta | Nadie: solo sirve para no romper enlaces viejos |
 | <https://github.com/Doarmfando/eecc> | El código (repositorio público). Se trabaja solo en `main` | Desarrollo |
 | <https://railway.com/project/7f57796d-a4f5-4100-84c0-dfdf31f9c5a5> | Panel de Railway: servicios, variables, despliegues y registros | Administración (cuenta Fortex) |
@@ -22,6 +21,10 @@ Railway o Vercel. Estado verificado el 2026-12-05.
 
 El worker y la base de datos no tienen dirección pública: solo se alcanzan dentro de la red privada
 de Railway.
+
+**Swagger (`/docs`) no existe en producción** desde el 2026-12-05: con `NODE_ENV=production` la API no
+lo publica y `/docs` responde 404 (ver `src/common/http/api-docs.ts`). Para consultar la API, levántala
+en local (`.\ejecutar.ps1`) y abre `/docs` allí.
 
 ## El mapa
 
@@ -54,7 +57,7 @@ GitHub: Doarmfando/eecc   (aquí se hace push, solo a main)
 ### Por qué la página está dentro de `eecc-api`
 
 `Dockerfile.api` compila `frontend/` y copia el resultado a `/app/public`. Con `STATIC_ROOT=/app/public`,
-la API entrega la página en toda ruta que no sea `/v1`, `/health` ni `/docs`. **No hay un servicio de
+la API entrega la página en toda ruta que no sea `/v1`, `/health` ni `/docs` (este último solo existe fuera de producción). **No hay un servicio de
 frontend aparte en Railway.** Por eso, si `eecc-api` no se despliega, los cambios del frontend tampoco
 llegan a producción.
 
