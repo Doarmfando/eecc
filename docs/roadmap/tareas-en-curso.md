@@ -578,7 +578,9 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
 - [?] ¿Reconectar `main` en `eecc-api` y `eecc-worker` para que Railway vuelva a desplegar con cada push?
   Lo desconectó Codex el 2026-11-26, con autorización del usuario, «hasta el lanzamiento». Necesita el «sí»
   explícito del usuario.
-- [ ] **Quitar UNA SOLA de las dos copias del frontend** (Railway dentro de `eecc-api`, o Vercel). Se
-  recomienda quitar Vercel; pasos y motivos en el mapa. Necesita la autorización del usuario para hacerlo
-  y para elegir cuál. Nunca quitar las dos.
+- [x] **Quitar UNA SOLA de las dos copias del frontend** (2026-12-05, autorizado por el usuario): se quitó la
+  de Vercel. `eecc.vercel.app` redirige cada ruta a Railway (307) y Vercel ya no despliega con cada push.
+  La página solo está en `eecc-api`. Enlaces en el [mapa de producción](../despliegue/README.md).
+- [ ] Opcional: borrar el proyecto `eecc` en el panel de Vercel (necesita sesión de Vercel de Fortex). Al
+  borrarlo, `eecc.vercel.app` deja de redirigir.
 

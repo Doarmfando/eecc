@@ -13,6 +13,22 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-05 — Baja de la copia del frontend en Vercel
+
+- Hecho: con autorización del usuario, se quitó la copia de Vercel. `frontend/vercel.json` redirige toda ruta de
+  `eecc.vercel.app` a la misma ruta en Railway (307, temporal) y `git.deploymentEnabled: false` evita que Vercel despliegue
+  con cada push. La página solo se sirve desde `eecc-api`.
+- Hecho: el [mapa de producción](../despliegue/README.md) empieza por una tabla de enlaces (aplicación, salud, Swagger,
+  dirección vieja, GitHub y paneles de Railway y Vercel). `CLAUDE.md`, `railway.md`, `vercel.md` (ahora histórico) y el
+  índice ya no hablan de dos copias.
+- Corrección: la primera regla (`/:path*`) no cubría la raíz `/`, que seguía sirviendo la copia vieja; se añadió una regla
+  para `/` (`bae4e2c`).
+- Verificación: `/`, `/saldo`, `/productos?x=1` y `/v1/plans` en `eecc.vercel.app` responden 307 hacia la misma ruta en
+  Railway, y siguiendo la redirección `/saldo` carga (200).
+- Hallazgo: `/docs` (Swagger UI) es público en producción.
+- Pendiente: opcional, borrar el proyecto `eecc` en el panel de Vercel (necesita sesión de Vercel de Fortex); al borrarlo,
+  los enlaces viejos dejan de redirigir.
+
 ## 2026-12-05 — Aviso de páginas por vencer, Planes y precios, manuales y matriz de pruebas
 
 - Hecho (en `main` y en Railway desde el 2026-12-05): *Mi saldo* avisa de los lotes que vencen en los próximos 7

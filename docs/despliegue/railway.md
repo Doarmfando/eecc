@@ -1,7 +1,7 @@
 # Desplegar en Railway
 
-> Estado actual (qué corre dónde, si Railway despliega solo o no, y la copia duplicada del frontend en
-> Vercel): ver el [mapa de producción](README.md). Este documento explica cómo se montó.
+> Estado actual (qué corre dónde, enlaces y si Railway despliega solo o no): ver el
+> [mapa de producción](README.md). Este documento explica cómo se montó.
 
 Tres piezas: una base de datos, un servicio interno de extracción y un servicio público que sirve la API **y** el frontend.
 
@@ -166,7 +166,7 @@ Después, en el navegador:
 
 ## El frontend
 
-La imagen de la API sirve también la página, así que el dominio de Railway ya es una aplicación completa y funcional. Si además quieres desplegar el frontend en Vercel, hay una guía propia: [`vercel.md`](vercel.md). Lo importante de ahí: Vercel debe **reenviar** `/v1` a esta API en lugar de que el navegador la llame directamente, o la cookie de sesión no viajará.
+La imagen de la API sirve también la página, así que el dominio de Railway ya es una aplicación completa y funcional, y es la única copia de la página. Hubo una segunda en Vercel hasta el 2026-12-05 ([`vercel.md`](vercel.md), histórico); hoy `eecc.vercel.app` solo redirige aquí.
 
 ## Antes de abrirlo a gente real
 

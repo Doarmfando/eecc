@@ -1,49 +1,62 @@
 # Mapa de producción: dónde vive cada cosa
 
 Léelo antes de desplegar o de tocar `Dockerfile.api`, `frontend/vercel.json` o la configuración de
-Railway o Vercel. Estado verificado el 2026-12-04.
+Railway o Vercel. Estado verificado el 2026-12-05.
 
-> **⚠️ El frontend está duplicado: hay dos copias públicas de la misma página.**
-> La producción real es la de Railway. La de Vercel es una copia que solo reenvía a la misma API.
-> Está decidido **quitar una sola** de las dos (ver [más abajo](#pendiente-quitar-una-sola-copia-del-frontend)),
-> y quitarla requiere la autorización del usuario. **Nunca quites las dos.**
+> **La página tiene una sola copia: la de Railway.** Hasta el 2026-12-05 había una segunda en Vercel
+> (`eecc.vercel.app`). Desde ese día Vercel ya no sirve la página: redirige cada ruta a Railway (ver
+> [Vercel: dado de baja](#vercel-dado-de-baja-solo-redirige)). No vuelvas a publicar la página en
+> otro sitio sin autorización del usuario.
+
+## Enlaces
+
+| Enlace | Qué es | Quién lo usa |
+| --- | --- | --- |
+| <https://eecc-api-production-c75cc0b1.up.railway.app> | **La aplicación**: la página y, en `/v1`, la API | Las personas usuarias. Es la dirección que se comparte |
+| <https://eecc-api-production-c75cc0b1.up.railway.app/health> | Comprobación de vida; responde `{"status":"ok"}` | Railway y quien diagnostica |
+| <https://eecc-api-production-c75cc0b1.up.railway.app/docs> | Documentación de la API (Swagger UI). Hoy es pública | Desarrollo |
+| <https://eecc.vercel.app> | Dirección vieja. Redirige a la aplicación (307), con la misma ruta | Nadie: solo sirve para no romper enlaces viejos |
+| <https://github.com/Doarmfando/eecc> | El código (repositorio público). Se trabaja solo en `main` | Desarrollo |
+| <https://railway.com/project/7f57796d-a4f5-4100-84c0-dfdf31f9c5a5> | Panel de Railway: servicios, variables, despliegues y registros | Administración (cuenta Fortex) |
+| <https://vercel.com/fortexs-projects-e2e49ad4/eecc> | Panel del proyecto de Vercel que queda | Administración (cuenta Fortex) |
+
+El worker y la base de datos no tienen dirección pública: solo se alcanzan dentro de la red privada
+de Railway.
 
 ## El mapa
 
 Todo está en la cuenta **Fortex**, tanto en Railway como en Vercel. El código está en GitHub, en
-`Doarmfando/eecc` (repositorio público).
+`Doarmfando/eecc`.
 
 ```
-GitHub: Doarmfando/eecc   (aquí se hace push)
+GitHub: Doarmfando/eecc   (aquí se hace push, solo a main)
    │
-   ├──► RAILWAY · cuenta Fortex · workspace "Fortex's Projects"   ← PRODUCCIÓN REAL
+   ├──► RAILWAY · cuenta Fortex · workspace "Fortex's Projects"   ← PRODUCCIÓN (la única)
    │      Proyecto "eecc" · entorno "production"
    │       ├─ eecc-api     página + API (una sola imagen, Dockerfile.api)
    │       │               https://eecc-api-production-c75cc0b1.up.railway.app
    │       ├─ eecc-worker  extracción de PDF (privado, Dockerfile.worker)
-   │       └─ Postgres     base de datos (plugin)
+   │       └─ Postgres     base de datos (plugin, privado)
    │
-   └──► VERCEL · cuenta Fortex · equipo "fortexs-projects-e2e49ad4" ← COPIA DUPLICADA
+   └──► VERCEL · cuenta Fortex · equipo "fortexs-projects-e2e49ad4" ← DADO DE BAJA
           Proyecto "eecc" · Root Directory: frontend
-          https://eecc.vercel.app
-          Solo sirve la página; /v1 y /health se reenvían a eecc-api en Railway
-          (reglas en frontend/vercel.json)
+          https://eecc.vercel.app  →  redirige a Railway (frontend/vercel.json)
 ```
 
 | Pieza | Dónde | Dirección | Cómo se despliega hoy |
 | --- | --- | --- | --- |
-| Página (copia principal) | Railway, dentro de `eecc-api` | `eecc-api-production-c75cc0b1.up.railway.app` | Con la API, en la misma imagen |
+| Página | Railway, dentro de `eecc-api` | `eecc-api-production-c75cc0b1.up.railway.app` | Con la API, en la misma imagen |
 | API | Railway, `eecc-api` | La misma, en `/v1` | **A mano** (ver abajo) |
 | Worker | Railway, `eecc-worker` | Solo red privada (`eecc-worker.railway.internal:8000`) | **A mano** |
 | Base de datos | Railway, `Postgres` | Solo red privada | Plugin; las migraciones las aplica `eecc-api` al arrancar |
-| Página (copia duplicada) | Vercel, proyecto `eecc` | `eecc.vercel.app` | **Sola, con cada push a `main`** |
+| Redirección vieja | Vercel, proyecto `eecc` | `eecc.vercel.app` | Ya no se despliega (ver abajo) |
 
 ### Por qué la página está dentro de `eecc-api`
 
 `Dockerfile.api` compila `frontend/` y copia el resultado a `/app/public`. Con `STATIC_ROOT=/app/public`,
 la API entrega la página en toda ruta que no sea `/v1`, `/health` ni `/docs`. **No hay un servicio de
 frontend aparte en Railway.** Por eso, si `eecc-api` no se despliega, los cambios del frontend tampoco
-llegan a la producción real, aunque Vercel sí los muestre.
+llegan a producción.
 
 Página y API comparten origen a propósito: la cookie de sesión es `SameSite=Lax` y el navegador solo la
 envía al mismo sitio. Detalle en [`railway.md`](railway.md).
@@ -82,42 +95,30 @@ Para volver a desplegar solo con cada push, conecta la rama `main` en los dos se
 --branch main -s <servicio>`. **Pide autorización antes**: a partir de ahí, cada push a `main` (incluidas
 las migraciones) sale a producción sin revisión.
 
-### Vercel: se despliega solo
+### Vercel: dado de baja, solo redirige
 
-Cada push a `main` publica la página en `eecc.vercel.app`. Los estados de despliegue se ven en GitHub
-(contexto `Vercel` en cada commit). Las direcciones de cada despliegue piden sesión de Vercel; el alias
-`eecc.vercel.app` es público.
+El 2026-12-05, con autorización del usuario, se quitó la copia de Vercel. `frontend/vercel.json` ya no
+compila una página que se use ni reenvía `/v1`: redirige **toda** ruta a la misma ruta en Railway, con
+un 307 (temporal, para poder revertirlo). Así los enlaces viejos a `eecc.vercel.app` siguen
+funcionando y nadie ve una versión distinta de la real. Además, `"git": {"deploymentEnabled": false}`
+evita que Vercel despliegue con cada push.
 
-Hasta el 2026-12-04, `frontend/vercel.json` reenviaba a `eecc-api-production.up.railway.app`, un dominio
-que no existe (404 «Application not found»). La página cargaba, pero no se podía iniciar sesión.
-Corregido en `bb941d2`. **Si cambia el dominio de `eecc-api`, hay que cambiarlo también en
-`frontend/vercel.json`**, o la copia de Vercel vuelve a quedarse sin API.
+Lo que falta, y necesita sesión de Vercel de la cuenta Fortex (el agente no la tiene): borrar el
+proyecto `eecc` en el panel de Vercel. Al borrarlo, `eecc.vercel.app` deja de existir y los enlaces
+viejos dan error en vez de redirigir. Es opcional.
 
-## Pendiente: quitar una sola copia del frontend
+Para comprobar la redirección:
 
-Tener dos copias confunde: los cambios aparecen en una y no en la otra, y hay dos direcciones públicas
-que mantener. Se quita **una**. Hace falta la autorización del usuario para hacerlo y para elegir cuál.
+```bash
+curl -sI https://eecc.vercel.app/saldo   # 307, Location: https://eecc-api-production-…/saldo
+```
 
-### Recomendado: quitar Vercel y quedarse con Railway
+**Si cambia el dominio de `eecc-api`**, cambia también el destino en `frontend/vercel.json` (y quita
+temporalmente `deploymentEnabled: false` para que se publique), o la redirección apuntará a un dominio
+que no existe.
 
-Es lo más simple y no cambia nada para quien usa la dirección de Railway.
-
-1. En Vercel (cuenta Fortex, proyecto `eecc`): borrar el proyecto, o al menos desconectar el
-   repositorio de Git. Requiere sesión de Vercel; el agente no la tiene.
-2. En el repositorio: borrar `frontend/vercel.json` y [`vercel.md`](vercel.md), y quitarlos de
-   [`../README.md`](../README.md) y de este mapa.
-3. Avisar a quien usara `eecc.vercel.app` de que la dirección es la de Railway.
-4. Registrar el cambio en la bitácora.
-
-### La otra opción: quitar la página de Railway y quedarse con Vercel
-
-Más trabajo, y con desventajas conocidas:
-
-- Las subidas de PDF pasan por el reenvío de Vercel y quedan sujetas a su límite de tamaño de
-  petición (ver [`vercel.md`](vercel.md)).
-- Con el plan Hobby, Vercel **bloquea los commits de colaboradores si el repositorio es privado**. Ya
-  pasó una vez (ver la bitácora), y en el equipo hay más de una persona haciendo push.
-- Cada petición da un salto más (Vercel → Railway).
-
-Si aun así se elige: quitar la etapa `frontend` y `STATIC_ROOT` de `Dockerfile.api`, dejar a Vercel como
-única página y comprobar el inicio de sesión, la recarga con F5 y una subida grande en `eecc.vercel.app`.
+Historia: hasta el 2026-12-05 Vercel servía una copia completa de la página y reenviaba `/v1` a
+Railway; cómo se montó está en [`vercel.md`](vercel.md). Las desventajas que llevaron a quitarla
+(límite de tamaño de las subidas por el reenvío, bloqueo de commits de colaboradores en el plan
+Hobby, un salto más por petición, y cambios que se veían en una copia y no en la otra) siguen
+valiendo si alguien propone volver a usarla.
