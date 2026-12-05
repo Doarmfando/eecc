@@ -15,7 +15,7 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 
 ## 2026-12-05 — Aviso de páginas por vencer, Planes y precios, manuales y matriz de pruebas
 
-- Hecho (rama `feature/avisos-y-productos`, sin desplegar): *Mi saldo* avisa de los lotes que vencen en los próximos 7
+- Hecho (en `main` desde el 2026-12-05; Railway aún no lo tiene): *Mi saldo* avisa de los lotes que vencen en los próximos 7
   días de Lima y *Nuevo documento* lo resume en una línea (etapa 5d); pantalla *Planes y precios* (`/productos`) con los
   cuatro productos; manuales de usuario y de administración en `docs/manuales/`.
 - Hecho: matriz de las 28 pruebas obligatorias en [`comercial/pruebas.md`](../comercial/pruebas.md). Pruebas nuevas:
@@ -30,7 +30,8 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
   con Personal.
 - Verificación: `npm run check` de la API (386 pruebas) y del frontend (475); las cinco suites con PostgreSQL, cada una en su
   esquema: lotes 10, aislamiento 9, pagos de Personal 2, migración 1, panel comercial 2.
-- Pendiente: autorización para fusionar a `main` y desplegar `eecc-api`; las decisiones abiertas de §21 y §24 de
+- Decisión: se trabaja solo en `main`; las ramas `feature/...` de la reestructuración se fusionaron y se borraron.
+- Pendiente: autorización para desplegar `eecc-api` en Railway; las decisiones abiertas de §21 y §24 de
   [`tareas-en-curso.md`](../roadmap/tareas-en-curso.md).
 
 ## 2026-12-04 — Documentación comercial pendiente del prompt maestro

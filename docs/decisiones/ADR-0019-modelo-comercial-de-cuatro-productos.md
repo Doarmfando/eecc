@@ -171,7 +171,7 @@ Plan completo en [`tareas-en-curso.md`](../roadmap/tareas-en-curso.md) §21.
 | 2b, 4 | Lotes de páginas, FEFO, compras registradas por un administrador | En producción (2026-12-04)         |
 | 5     | Saldo, cotización e historiales comerciales                      | En producción (2026-12-04)         |
 | 5c    | Restricción de vistas de Personal al vencer                      | En producción (2026-12-04)         |
-| 5d    | Avisos de lotes por vencer                                       | Hecha en la rama `feature/avisos-y-productos`; sin desplegar |
+| 5d    | Avisos de lotes por vencer                                       | Hecha y en `main` (2026-12-05); sin desplegar en Railway |
 | 6     | Migración de clientes: Básica/Especial → Personal, renombre      | Candidatos compatibles ensayados localmente. Excepciones y corte en producción pendientes (requiere autorización). |
 | 7     | Panel comercial con métricas                                     | En producción (2026-12-04). Los márgenes requieren `COMMERCIAL_ESTIMATED_COST_PEN_PER_PAGE`, hoy vacía. |
 

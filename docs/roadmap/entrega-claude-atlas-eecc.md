@@ -1,9 +1,12 @@
 # Continuación para Claude — ATLAS EECC
 
-Retoma `feature/lotes-de-paginas`. Lee primero `AGENTS.md`, el [plan de trabajo](tareas-en-curso.md)
-y el [informe de migración](migracion-a-personal.md). El objetivo sigue siendo el prompt maestro de
-reestructuración comercial. La rama ya está fusionada en `main` y Railway `production` corre `a2873b4`
-desde el 2026-12-04, con las migraciones comerciales aplicadas. El corte a Personal
+Se trabaja **solo en `main`**: las ramas `feature/...` de la reestructuración se fusionaron y se
+borraron el 2026-12-05, y el usuario pidió no volver a abrir ramas. Lee primero `AGENTS.md`, el
+[plan de trabajo](tareas-en-curso.md) y el [informe de migración](migracion-a-personal.md). El
+objetivo sigue siendo el prompt maestro de reestructuración comercial. Railway `production` corre
+`a2873b4` desde el 2026-12-04, con las migraciones comerciales aplicadas; lo subido a `main` después
+(aviso de páginas por vencer, *Planes y precios*, manuales, matriz de pruebas) aún no está desplegado
+en Railway. El corte a Personal
 (`migrate-personal --apply`) no se ha ejecutado y requiere autorización explícita. El archivo local `dasdasd` estaba
 fuera de Git antes de iniciar y pertenece al workspace del usuario.
 
@@ -70,7 +73,7 @@ renovación desde *Mi saldo* sin perder la vigencia pagada. La prueba
 
 ## Panel comercial
 
-La página `/comercial` y `GET /v1/commercial-report` ya están en la rama. Verifica el contrato
+La página `/comercial` y `GET /v1/commercial-report` ya están en `main` y en producción. Verifica el contrato
 en `report.dto.ts` y las fuentes en `report.queries.ts`. El CSV usa el mismo resultado y el
 panel muestra estimaciones cuando se configura un costo variable por página.
 La prueba `test/commercial-report.e2e-spec.ts` usa `RUN_COMMERCIAL_REPORT_TESTS=1` y un esquema
