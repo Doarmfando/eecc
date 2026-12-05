@@ -173,7 +173,7 @@ Plan completo en [`tareas-en-curso.md`](../roadmap/tareas-en-curso.md) §21.
 | 5c    | Restricción de vistas de Personal al vencer                      | En producción (2026-12-04)         |
 | 5d    | Avisos de lotes por vencer                                       | Pendiente                          |
 | 6     | Migración de clientes: Básica/Especial → Personal, renombre      | Candidatos compatibles ensayados localmente. Excepciones y corte en producción pendientes (requiere autorización). |
-| 7     | Panel comercial con métricas                                     | En producción (2026-12-04); faltan indicadores (§21 de la lista de tareas). |
+| 7     | Panel comercial con métricas                                     | En producción (2026-12-04). Los márgenes requieren `COMMERCIAL_ESTIMATED_COST_PEN_PER_PAGE`, hoy vacía. |
 
 ## Criterio de revisión
 

@@ -24,8 +24,10 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
   `COMMERCIAL_ESTIMATED_COST_PEN_PER_PAGE` está vacía en producción, así que el panel no muestra márgenes.
 - Hallazgo: `BOOTSTRAP_SUPER_ADMINS` y `BOOTSTRAP_ADMIN_PASSWORD` siguen definidas en `eecc-api`, aunque §11 daba la primera
   por retirada.
-- Pendiente: manuales de usuario y administrativo; indicadores del panel; aviso de lotes por vencer; vista de los cuatro
-  productos; matriz de 28 pruebas.
+- Corrección: la revisión anterior dio por faltantes la conversión, los productos más vendidos y el margen por producto
+  en el panel comercial. Ya existían en `commercial-report-page.tsx`; la revisión solo había mirado la API.
+- Pendiente: manuales de usuario y administrativo; aviso de lotes por vencer; vista de los cuatro productos; matriz de 28
+  pruebas.
 
 ## 2026-12-04 — Mapa de producción y frontend duplicado
 

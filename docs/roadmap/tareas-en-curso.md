@@ -514,9 +514,12 @@ calendario en diciembre de 2026)
   - [ ] §10: avisar antes de que caduquen los saldos (es la etapa 5d).
   - [ ] §16: matriz de las 28 pruebas obligatorias. Hay pruebas sueltas, pero no una matriz que las
     recorra y diga cuáles cubre cada una.
-  - [ ] §12: en el panel comercial faltan la tasa de conversión de gratuitos a clientes como cifra (hoy
-    hay cohorte y convertidos), los productos más vendidos ordenados y el margen preliminar por producto.
-    Confirmar con `report.dto.ts`.
+  - [x] §12: ~~faltan conversión, productos más vendidos y margen por producto~~. Error de la revisión: ya
+    estaban en `commercial-report-page.tsx` («Conversión de Gratuito», «Ventas por producto» ordenada por
+    pagos y «Margen estimado»). El margen solo aparece si se define `COMMERCIAL_ESTIMATED_COST_PEN_PER_PAGE`
+    en `eecc-api`, que hoy está vacía.
+  - [?] ¿Definir `COMMERCIAL_ESTIMATED_COST_PEN_PER_PAGE` (p. ej. 0.00232056, el costo observado en
+    `comercial/README.md`) para que el panel muestre márgenes? Redespliega `eecc-api`; necesita autorización.
   - [ ] §13 y §14: no hay una vista que presente los cuatro productos con su posicionamiento («Entiende
     tu dinero…», «Paga únicamente por la capacidad…», etc.). Hoy solo aparecen en *Mi saldo*
     (`personal-card.tsx`) y en el aviso de función bloqueada (`plan-gate.tsx`).
