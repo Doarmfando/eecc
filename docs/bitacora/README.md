@@ -13,6 +13,16 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-04 — Mapa de producción y frontend duplicado
+
+- Hecho: [`despliegue/README.md`](../despliegue/README.md) documenta qué corre dónde. Todo está en la cuenta Fortex. La
+  página real la sirve `eecc-api` en Railway; `eecc.vercel.app` es una copia duplicada en Vercel. También explica cómo se
+  despliega hoy cada pieza (Railway a mano, Vercel solo) y cómo quitar una de las dos copias. Enlazado desde `CLAUDE.md`,
+  `docs/README.md`, `railway.md` y `vercel.md`.
+- Decisión: quitar **una sola** de las dos copias del frontend; cuál y cuándo lo decide el usuario. Recomendación: quitar
+  Vercel.
+- Pendiente: §24 de [`tareas-en-curso.md`](../roadmap/tareas-en-curso.md).
+
 ## 2026-12-04 — Despliegue en Railway de la reestructuración comercial y el Centro Financiero
 
 - Hecho: `eecc-api` desplegada en Railway `production` desde `a2873b4` (despliegue `745a1e2a`, `SUCCESS`). Producción seguía en

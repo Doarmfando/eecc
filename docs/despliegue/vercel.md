@@ -1,5 +1,9 @@
 # Desplegar el frontend en Vercel
 
+> **⚠️ Hoy esta es una copia duplicada.** La producción real sirve la página desde `eecc-api` en Railway;
+> `eecc.vercel.app` es una segunda copia. Está pendiente quitar una de las dos: ver el
+> [mapa de producción](README.md).
+
 La API y la base de datos viven en Railway ([`railway.md`](railway.md)); aquí va solo la página.
 
 ## El problema que hay que resolver primero

@@ -1,5 +1,8 @@
 # Desplegar en Railway
 
+> Estado actual (qué corre dónde, si Railway despliega solo o no, y la copia duplicada del frontend en
+> Vercel): ver el [mapa de producción](README.md). Este documento explica cómo se montó.
+
 Tres piezas: una base de datos, un servicio interno de extracción y un servicio público que sirve la API **y** el frontend.
 
 ```

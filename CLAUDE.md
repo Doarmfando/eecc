@@ -24,6 +24,7 @@ Después:
 - Las personas entran con usuario y contraseña, y la sesión es una cookie `httpOnly` con token opaco en la tabla `sessions`. Las altas las hace un administrador; no hay registro abierto. Ver [`ADR-0005`](docs/decisiones/ADR-0005-identidad-de-usuarios-y-sesiones.md).
 - Nunca guardes una contraseña en claro ni la registres: se derivan con `scrypt` en `modules/auth/password-hash.ts`.
 - Los importes se manejan con `Decimal`, nunca con coma flotante.
+- **Producción está en Railway (cuenta Fortex), y el frontend está duplicado.** La página real la sirve el propio servicio `eecc-api` (no hay un servicio de frontend aparte); `eecc.vercel.app` es una copia en Vercel, también de Fortex. Railway **no** despliega solo con cada push a `main` desde el 2026-11-26; Vercel sí. Está pendiente quitar **una sola** de las dos copias, con autorización del usuario. Antes de desplegar o tocar `Dockerfile.api`, `frontend/vercel.json` o Railway/Vercel, lee el [mapa de producción](docs/despliegue/README.md).
 - Los documentos de `referencias/` pueden contener **información financiera real**. No los abras salvo que la tarea lo exija, y nunca los pongas en registros ni los envíes a servicios externos. Para pruebas hay generadores sintéticos en `backend/pdf-worker/tests/support/`.
 
 ## Antes de dar una tarea por terminada

@@ -128,6 +128,13 @@ calendario en diciembre de 2026)
   superadmins en producción, `SUPPORT_PHONE` ficticio y fechas de vencimiento en las
   cuentas existentes.
 
+**2026-12-04** (revisión de despliegues: el push de un compañero «no funcionaba»)
+
+- «Revisa si hubo pusheos nuevos para hacer pull y si se desplegaron correctamente» → §24.
+- «Sí, despliega lo que falta» → §24.
+- «Es confuso, ¿no? Documéntalo y que el agente lo sepa y lo tenga bien claro, para en el
+  futuro quitar uno solo» → §24 (mapa de producción y quitar una de las dos copias del frontend).
+
 ## Forma de trabajo
 
 - [x] Plan de trabajo armado y ejecutado de corrido, sin pausas para preguntar.
@@ -527,4 +534,20 @@ calendario en diciembre de 2026)
 
 - [x] Excel y PDF desde la Tabla, con logotipo temporal y pruebas.
 - [ ] Abrir el XLSX en Excel de escritorio y confirmar el aspecto.
+
+## 24. Despliegue y frontend duplicado (2026-12-04)
+
+Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
+
+- [x] Desplegar en Railway lo que faltaba: `eecc-api` desde `a2873b4`, con las migraciones comerciales
+  aplicadas (`745a1e2a`, `SUCCESS`). El worker no había cambiado.
+- [x] `frontend/vercel.json` apuntaba a un dominio inexistente; corregido en `bb941d2`
+  (`eecc.vercel.app/health` 200).
+- [x] Documentar dónde vive cada cosa: mapa de producción, `CLAUDE.md` y avisos en `railway.md` y `vercel.md`.
+- [?] ¿Reconectar `main` en `eecc-api` y `eecc-worker` para que Railway vuelva a desplegar con cada push?
+  Se desconectó el 2026-11-26 tras el pedido de no desplegar automáticamente. Necesita el «sí» explícito del
+  usuario.
+- [ ] **Quitar UNA SOLA de las dos copias del frontend** (Railway dentro de `eecc-api`, o Vercel). Se
+  recomienda quitar Vercel; pasos y motivos en el mapa. Necesita la autorización del usuario para hacerlo
+  y para elegir cuál. Nunca quitar las dos.
 
