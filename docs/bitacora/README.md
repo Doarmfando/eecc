@@ -27,7 +27,10 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
   borrar y de elegir reemplazo (`delete-statements`, `upload-replace`, `plan-membership`) ahora comprueban que no
   aparecen y que con el cupo lleno se sube directo, sin `replaceStatementId`. En una corrida previa, 6 pruebas de
   *Planes* y *Usuarios* llegaron a los 5 s por carga de la máquina; solas y en la corrida siguiente pasan.
-- Pendiente: desplegar `eecc-api`; decidir si se sube el cupo de 3 documentos (variable en Railway).
+- Despliegue: `eecc-api` desde `91233aa` (`a9914ccc`, `SUCCESS`), con autorización del usuario. Sin migraciones ni
+  cambios en el worker. `/health` responde `ok`; el paquete servido ya no trae los textos de borrar, vaciar ni
+  reemplazar, y sí el aviso nuevo.
+- Pendiente: decidir si se sube el cupo de 3 documentos (variable en Railway).
 
 ## 2026-12-07 — Textos de los planes nuevos en *Planes y precios*
 

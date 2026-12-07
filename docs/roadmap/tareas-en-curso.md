@@ -621,7 +621,8 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
 - [x] Ocultar del frontend borrar (por fila y en el resultado), «Vaciar historial» y el diálogo de qué reemplazar
   al llegar al cupo ([ADR-0022](../decisiones/ADR-0022-el-historial-no-ofrece-borrar-ni-reemplazar.md)). Con el
   cupo lleno la API retira el más antiguo; el aviso lo dice antes y después. La API no cambia.
-- [ ] Desplegar `eecc-api` con el cambio del Historial.
+- [x] Desplegar `eecc-api` desde `91233aa` (Historial): `a9914ccc`, `SUCCESS`. El paquete servido ya no trae
+  «Vaciar historial», «Borrar este documento» ni el diálogo de reemplazo, y sí el aviso nuevo.
 - [?] ¿Subir el cupo de 3 documentos (`RETAINED_STATEMENTS_PER_USER` en Railway) ahora que no se elige cuál sale?
 - [ ] Gratuito: aceptar un archivo con más páginas que el saldo y entregar el resultado con una marca de agua
   que siempre aparece. Falta el archivo de la marca de agua y decidir: cuántas páginas consume, si se procesa

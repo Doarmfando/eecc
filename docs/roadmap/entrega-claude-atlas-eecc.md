@@ -4,8 +4,8 @@ Se trabaja **solo en `main`**: las ramas `feature/...` de la reestructuración s
 borraron el 2026-12-05, y el usuario pidió no volver a abrir ramas. Lee primero `AGENTS.md`, el
 [plan de trabajo](tareas-en-curso.md) y el [informe de migración](migracion-a-personal.md). El
 objetivo sigue siendo el prompt maestro de reestructuración comercial. Railway `production` corre
-`8223244` desde el 2026-12-05 (aviso de páginas por vencer, *Planes y precios* y Swagger apagado en
-producción), con las migraciones comerciales aplicadas. La página solo está en Railway:
+`91233aa` desde el 2026-12-07 (textos de los planes nuevos y el Historial sin borrar, vaciar ni elegir qué
+reemplazar, ADR-0022), con las migraciones comerciales aplicadas. La página solo está en Railway:
 `eecc.vercel.app` redirige. El corte a Personal
 (`migrate-personal --apply`) no se ha ejecutado y requiere autorización explícita. El archivo local `dasdasd` estaba
 fuera de Git antes de iniciar y pertenece al workspace del usuario.
