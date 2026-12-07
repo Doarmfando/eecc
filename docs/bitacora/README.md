@@ -13,6 +13,17 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-07 — Marca de agua de ATLAS guardada en el worker
+
+- Hecho: el usuario entregó la marca de agua (logotipo de ATLAS repetido, fondo transparente, 1414 x 2000, A4
+  vertical). Queda en `backend/pdf-worker/src/statement_worker/exporters/recursos/marca-de-agua-atlas.png`, con
+  un `LEEME.md` al lado. La imagen del worker copia `src/` entero, así que viaja en el despliegue.
+- Decisión: va en el worker porque es quien genera el Excel de cada conversión. **Todavía no se usa**: falta
+  decidir cuántas páginas consume un Gratuito que pase el límite, si se procesa el documento entero y dónde va la
+  marca en el Excel (openpyxl no pone imágenes de fondo; el CSV no admite imágenes).
+- Verificación: copia idéntica al original (`cmp`). Sin cambios de código.
+- Pendiente: las reglas de arriba para implementar el Gratuito con marca de agua (§25).
+
 ## 2026-12-07 — El Historial ya no ofrece borrar, vaciar ni elegir qué reemplazar
 
 - Hecho: el frontend deja de mostrar el botón de borrar de cada fila, «Vaciar historial», «Borrar este

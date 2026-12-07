@@ -150,6 +150,8 @@ páginas por S/ 29.90/59.90/89.90, 90 días, pago único)
 - «Haz el despliegue, ok si simplemente ya no se ven está bien, la marca de agua te la pasaré, despliegue lo
   puedes hacer tú, el landing todavía no» → §25: desplegar `eecc-api`; ocultar del Historial lo de reemplazar y
   borrar. Al preguntarle qué ocultar, eligió «Ocultar todo, también reemplazar».
+- «Acá está la marca de agua en landing, mándala a eecc, comitéalo, pushéalo y mándalo a Railway» → §25:
+  guardar el archivo en el worker, commit, push y despliegue del worker.
 
 ## Forma de trabajo
 
@@ -624,8 +626,11 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
 - [x] Desplegar `eecc-api` desde `91233aa` (Historial): `a9914ccc`, `SUCCESS`. El paquete servido ya no trae
   «Vaciar historial», «Borrar este documento» ni el diálogo de reemplazo, y sí el aviso nuevo.
 - [?] ¿Subir el cupo de 3 documentos (`RETAINED_STATEMENTS_PER_USER` en Railway) ahora que no se elige cuál sale?
-- [ ] Gratuito: aceptar un archivo con más páginas que el saldo y entregar el resultado con una marca de agua
-  que siempre aparece. Falta el archivo de la marca de agua y decidir: cuántas páginas consume, si se procesa
+- [x] Archivo de la marca de agua en el worker:
+  `backend/pdf-worker/src/statement_worker/exporters/recursos/marca-de-agua-atlas.png` (logotipo repetido, fondo
+  transparente, 1414 x 2000). Todavía no lo usa ningún exportador.
+- [ ] Gratuito: aceptar un archivo con más páginas que el saldo y entregar el resultado con esa marca de agua
+  que siempre aparece. Falta decidir: cuántas páginas consume, si se procesa
   el documento entero y dónde va la marca en el Excel y el CSV.
 - [ ] Futuro (dicho por el usuario): panel de administración para decidir cuándo y dónde va la marca de agua, con
   cambios en la base de datos para registrarlo.
