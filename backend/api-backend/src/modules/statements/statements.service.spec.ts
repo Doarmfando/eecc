@@ -912,13 +912,11 @@ describe('StatementsService', () => {
         undefined,
         undefined,
         {
-          reserveMonthlyQuota: jest
-            .fn()
-            .mockResolvedValue({
-              maxPages: 5,
-              reservationId: 'reserva-id',
-              watermarkAbovePages: 3,
-            }),
+          reserveMonthlyQuota: jest.fn().mockResolvedValue({
+            maxPages: 5,
+            reservationId: 'reserva-id',
+            watermarkAbovePages: 3,
+          }),
           settleReservation,
         },
       );
@@ -941,13 +939,11 @@ describe('StatementsService', () => {
         undefined,
         discardUnregisteredWorkerJob,
         {
-          reserveMonthlyQuota: jest
-            .fn()
-            .mockResolvedValue({
-              maxPages: 5,
-              reservationId: 'reserva-id',
-              watermarkAbovePages: 3,
-            }),
+          reserveMonthlyQuota: jest.fn().mockResolvedValue({
+            maxPages: 5,
+            reservationId: 'reserva-id',
+            watermarkAbovePages: 3,
+          }),
           releaseReservation,
         },
       );
