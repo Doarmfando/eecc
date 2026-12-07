@@ -1,5 +1,4 @@
 import {
-  ForbiddenException,
   PayloadTooLargeException,
   UnprocessableEntityException,
   UnsupportedMediaTypeException,
@@ -54,6 +53,42 @@ interface TransactionRecorder {
   created: { model: string; data: unknown }[];
 }
 
+function ultimoIntento(recorder: TransactionRecorder): Record<string, unknown> | undefined {
+  return recorder.created.filter((entry) => entry.model === 'jobAttempt').at(-1)?.data as
+    Record<string, unknown> | undefined;
+}
+
+/**
+ * Hace que la búsqueda por clave de idempotencia encuentre los trabajos que la
+ * prueba ya registró, como lo haría la base: así se ve qué clave usa cada subida.
+ */
+function buscarPorClave(findUnique: jest.Mock, recorder: TransactionRecorder): void {
+  findUnique.mockImplementation(
+    (args: { where: { organizationId_idempotencyKey: { idempotencyKey: string } } }) => {
+      const clave = args.where.organizationId_idempotencyKey.idempotencyKey;
+      const job = recorder.created.find(
+        (entry) =>
+          entry.model === 'job' &&
+          (entry.data as { idempotencyKey: string }).idempotencyKey === clave,
+      );
+      if (!job) {
+        return null;
+      }
+      const intento = recorder.created[recorder.created.indexOf(job) + 1]?.data as Record<
+        string,
+        unknown
+      >;
+      return {
+        id: 'job-previo',
+        statementId: 'statement-previo',
+        createdAt: CREATED_AT,
+        status: (job.data as { status: JobStatus }).status,
+        attempts: [{ ...intento, warnings: [], artifacts: [] }],
+      };
+    },
+  );
+}
+
 function buildPrisma(
   existingJob: unknown,
   recorder: TransactionRecorder,
@@ -75,7 +110,9 @@ function buildPrisma(
     job: { create: jest.fn(track('job')) },
     jobAttempt: {
       create: jest.fn(track('jobAttempt')),
-      findUniqueOrThrow: jest.fn().mockResolvedValue({
+      // Lo leído trae la marca de agua del intento recién creado (ADR-0023).
+      findUniqueOrThrow: jest.fn(() => ({
+        watermarked: ultimoIntento(recorder)?.watermarked ?? false,
         attemptNumber: 1,
         extractorId: 'bcp-coordinate-v1',
         extractorVersion: '0.1.0',
@@ -92,7 +129,7 @@ function buildPrisma(
             objectKey: 'worker/o/j/statement.xlsx',
           },
         ],
-      }),
+      })),
     },
     jobWarning: { createMany: jest.fn(track('jobWarning')) },
     artifact: { createMany: jest.fn(track('artifact')) },
@@ -822,29 +859,175 @@ describe('StatementsService', () => {
     expect(processStatement).not.toHaveBeenCalled();
   });
 
-  it('la prueba gratuita agotada se rechaza en la reserva, antes de llamar al worker (ADR-0019)', async () => {
-    const recorder: TransactionRecorder = { created: [] };
-    const { prisma } = buildPrisma(null, recorder);
-    const processStatement = jest.fn();
-    const reserveMonthlyQuota = jest
-      .fn()
-      .mockRejectedValue(new ForbiddenException({ code: 'TRIAL_ALREADY_USED' }));
-    const service = buildService(prisma, { processStatement }, undefined, undefined, {
-      reserveMonthlyQuota,
+  describe('Gratuito con marca de agua (ADR-0023)', () => {
+    const GRATUITO = {
+      organizationId: ORGANIZATION_ID,
+      userId: USER_ID,
+      content: pdfBuffer(),
+      fileName: 'estado.pdf',
+      mimeType: 'application/pdf',
+      maxPagesPerDocument: 1000,
+      monthlyPageQuota: 3,
+    };
+    const conMarca = (paginas = 5): WorkerJobPayload =>
+      workerPayload({
+        page_count: paginas,
+        watermarked: true,
+        artifacts: [
+          { kind: 'XLSX', name: 'statement.xlsx', byte_size: 10, checksum: 'a'.repeat(64) },
+        ],
+      });
+
+    it('con la prueba gastada convierte con marca: no descuenta páginas y lo registra', async () => {
+      const recorder: TransactionRecorder = { created: [] };
+      const { prisma } = buildPrisma(null, recorder);
+      const processStatement = jest.fn().mockResolvedValue(conMarca());
+      const reserveMonthlyQuota = jest
+        .fn()
+        .mockResolvedValue({ maxPages: 5, reservationId: null, watermarkAbovePages: 0 });
+      const settleReservation = jest.fn();
+      const service = buildService(prisma, { processStatement }, undefined, undefined, {
+        reserveMonthlyQuota,
+        settleReservation,
+      });
+
+      const respuesta = await service.process(GRATUITO);
+
+      expect(processStatement).toHaveBeenCalledWith(
+        expect.objectContaining({ maxPages: 5, watermarkAbovePages: 0 }),
+      );
+      expect(respuesta).toMatchObject({ watermarked: true, reused: false });
+      expect(ultimoIntento(recorder)).toMatchObject({ watermarked: true, pageCount: 5 });
+      expect(recorder.created.some((entry) => entry.model === 'pageConsumptionEntry')).toBe(false);
+      expect(settleReservation).not.toHaveBeenCalled();
     });
 
-    await expect(
-      service.process({
-        organizationId: ORGANIZATION_ID,
-        userId: USER_ID,
-        content: pdfBuffer(),
-        fileName: 'estado.pdf',
-        mimeType: 'application/pdf',
-        maxPagesPerDocument: 1000,
-        monthlyPageQuota: 3,
-      }),
-    ).rejects.toMatchObject({ response: { code: 'TRIAL_ALREADY_USED' } });
-    expect(processStatement).not.toHaveBeenCalled();
+    it('si el PDF pasa lo apartado, sale con marca y la reserva se libera sin consumir', async () => {
+      const recorder: TransactionRecorder = { created: [] };
+      const { prisma } = buildPrisma(null, recorder);
+      const settleReservation = jest.fn().mockResolvedValue(undefined);
+      const service = buildService(
+        prisma,
+        { processStatement: jest.fn().mockResolvedValue(conMarca(4)) },
+        undefined,
+        undefined,
+        {
+          reserveMonthlyQuota: jest
+            .fn()
+            .mockResolvedValue({
+              maxPages: 5,
+              reservationId: 'reserva-id',
+              watermarkAbovePages: 3,
+            }),
+          settleReservation,
+        },
+      );
+
+      await service.process(GRATUITO);
+
+      expect(settleReservation).toHaveBeenCalledWith(expect.anything(), 'reserva-id', null);
+      expect(recorder.created.some((entry) => entry.model === 'pageConsumptionEntry')).toBe(false);
+    });
+
+    it('un resultado limpio por encima de lo apartado no se registra ni se cobra', async () => {
+      const recorder: TransactionRecorder = { created: [] };
+      const { prisma } = buildPrisma(null, recorder);
+      const discardUnregisteredWorkerJob = jest.fn().mockResolvedValue(undefined);
+      const releaseReservation = jest.fn().mockResolvedValue(undefined);
+      // Un worker anterior a la marca: convierte las 4 páginas sin ella.
+      const service = buildService(
+        prisma,
+        { processStatement: jest.fn().mockResolvedValue(workerPayload({ page_count: 4 })) },
+        undefined,
+        discardUnregisteredWorkerJob,
+        {
+          reserveMonthlyQuota: jest
+            .fn()
+            .mockResolvedValue({
+              maxPages: 5,
+              reservationId: 'reserva-id',
+              watermarkAbovePages: 3,
+            }),
+          releaseReservation,
+        },
+      );
+
+      await expect(service.process(GRATUITO)).rejects.toMatchObject({
+        response: { code: 'PDF_PAGE_LIMIT_EXCEEDED' },
+      });
+      expect(discardUnregisteredWorkerJob).toHaveBeenCalledWith(workerPayload().job_id);
+      expect(releaseReservation).toHaveBeenCalledWith('reserva-id');
+      // Solo queda la auditoría del rechazo: ni documento ni consumo.
+      expect(recorder.created.map((entry) => entry.model)).toEqual(['auditEvent']);
+    });
+
+    it('repetir el mismo PDF con marca devuelve el anterior sin registrar otro', async () => {
+      const recorder: TransactionRecorder = { created: [] };
+      const { prisma, findUnique } = buildPrisma(null, recorder);
+      buscarPorClave(findUnique, recorder);
+      const discardUnregisteredWorkerJob = jest.fn().mockResolvedValue(undefined);
+      const service = buildService(
+        prisma,
+        { processStatement: jest.fn().mockResolvedValue(conMarca()) },
+        undefined,
+        discardUnregisteredWorkerJob,
+        {
+          reserveMonthlyQuota: jest
+            .fn()
+            .mockResolvedValue({ maxPages: 5, reservationId: null, watermarkAbovePages: 0 }),
+        },
+      );
+
+      await service.process(GRATUITO);
+      const registrados = recorder.created.length;
+      const segunda = await service.process(GRATUITO);
+
+      expect(segunda).toMatchObject({ reused: true, watermarked: true });
+      expect(recorder.created).toHaveLength(registrados);
+      expect(discardUnregisteredWorkerJob).toHaveBeenCalledTimes(1);
+    });
+
+    it('después de comprar, el mismo PDF sale limpio y entonces sí descuenta', async () => {
+      const recorder: TransactionRecorder = { created: [] };
+      const { prisma, findUnique } = buildPrisma(null, recorder);
+      buscarPorClave(findUnique, recorder);
+      const processStatement = jest
+        .fn()
+        .mockResolvedValueOnce(conMarca())
+        .mockResolvedValueOnce(workerPayload({ page_count: 5 }));
+      const reserveMonthlyQuota = jest
+        .fn()
+        // Sin páginas: todo con marca.
+        .mockResolvedValueOnce({ maxPages: 5, reservationId: null, watermarkAbovePages: 0 })
+        // Compró 40: lo apartado cubre el PDF entero.
+        .mockResolvedValueOnce({
+          maxPages: 40,
+          reservationId: 'reserva-id',
+          watermarkAbovePages: 40,
+        });
+      const settleReservation = jest.fn().mockResolvedValue(undefined);
+      const service = buildService(prisma, { processStatement }, undefined, undefined, {
+        reserveMonthlyQuota,
+        settleReservation,
+      });
+
+      const conMarcaPrimero = await service.process(GRATUITO);
+      const limpio = await service.process(GRATUITO);
+
+      expect(conMarcaPrimero.watermarked).toBe(true);
+      expect(limpio).toMatchObject({ watermarked: false, reused: false });
+      expect(processStatement).toHaveBeenCalledTimes(2);
+      // Cada resultado con su clave: el limpio no devuelve el que tenía marca.
+      const claves = recorder.created
+        .filter((entry) => entry.model === 'job')
+        .map((entry) => (entry.data as { idempotencyKey: string }).idempotencyKey);
+      expect(claves).toHaveLength(2);
+      expect(new Set(claves).size).toBe(2);
+      const consumos = recorder.created.filter((entry) => entry.model === 'pageConsumptionEntry');
+      expect(consumos).toHaveLength(1);
+      expect(consumos[0]?.data).toMatchObject({ pageCount: 5, reservationId: 'reserva-id' });
+      expect(settleReservation).toHaveBeenCalledWith(expect.anything(), 'reserva-id', 5);
+    });
   });
 
   describe('membresía vencida (ADR-0017 y ADR-0019)', () => {

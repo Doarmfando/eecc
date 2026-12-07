@@ -50,10 +50,16 @@ class StatementJobOptions:
     # Nombre del PDF para la columna `Archivo` del Excel. Solo se escribe ahí: no
     # entra en el manifiesto, en los nombres de archivo ni en los registros.
     source_file_name: str | None = None
+    # Excel cubierto por la marca de agua de ATLAS y sin CSV: un Gratuito que pasa
+    # las páginas gratis que le quedan (lo decide la API). El CSV es texto y no
+    # puede llevar la marca, así que con ella no se publica.
+    watermark: bool = False
 
     def __post_init__(self) -> None:
         if not self.export_xlsx and not self.export_csv:
             raise ValueError("a job must produce at least one artifact format")
+        if self.watermark and (self.export_csv or not self.export_xlsx):
+            raise ValueError("a watermarked job publishes only the workbook")
         if self.max_bytes < 1:
             raise ValueError("max_bytes must be positive")
         if self.default_year is not None and not 1900 <= self.default_year <= 2999:
@@ -75,6 +81,11 @@ class StatementJobOptions:
         # reutilizar un libro que lleva el nombre que le puso la primera.
         if self.source_file_name is not None:
             parts.append(self.source_file_name)
+        # La marca también: un resultado con marca y uno limpio del mismo PDF nunca
+        # pueden compartirse. Solo se agrega con marca, así que ningún trabajo ya
+        # publicado cambia de identidad.
+        if self.watermark:
+            parts.append("watermark")
         return "|".join(parts)
 
 
@@ -102,6 +113,7 @@ class StatementJobResult:
     artifacts: tuple[ArtifactRecord, ...]
     reused: bool = False
     warning_pages: tuple[tuple[str, int], ...] = ()
+    watermarked: bool = False
 
     def as_payload(self) -> dict[str, Any]:
         """Representación serializable para HTTP o una cola."""
@@ -127,6 +139,7 @@ class StatementJobResult:
                 for artifact in self.artifacts
             ],
             "reused": self.reused,
+            "watermarked": self.watermarked,
         }
 
 
@@ -157,6 +170,8 @@ def _result_from_payload(payload: dict[str, Any], *, reused: bool) -> StatementJ
             for artifact in payload["artifacts"]
         ),
         reused=reused,
+        # Un manifiesto anterior a la marca de agua no trae la clave.
+        watermarked=bool(payload.get("watermarked", False)),
     )
 
 
@@ -295,7 +310,7 @@ def _publish_artifacts(
     records: list[ArtifactRecord] = []
     if options.export_xlsx:
         target = job_directory / f"{_ARTIFACT_STEM}.xlsx"
-        export_workbook_plan(plan, target, overwrite=overwrite)
+        export_workbook_plan(plan, target, overwrite=overwrite, watermark=options.watermark)
         records.append(_describe(target, ArtifactKind.XLSX))
     if options.export_csv:
         published = export_csv_bundle(
@@ -373,6 +388,7 @@ def run_statement_job(
         warning_pages=outcome.warning_pages,
         check_codes=outcome.check_codes,
         artifacts=artifacts,
+        watermarked=resolved_options.watermark,
     )
     _write_manifest(job_directory, result, overwrite=incomplete)
     return result

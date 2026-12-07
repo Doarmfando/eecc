@@ -101,6 +101,13 @@ export class SessionUserDto {
   retainedStatementsPerUser!: number;
 
   /**
+   * Plan Gratuito: páginas que convierte con marca de agua cuando el archivo pasa
+   * sus páginas gratis (ADR-0023). La interfaz lo avisa antes de subir.
+   */
+  @ApiProperty({ description: 'Páginas que el Gratuito convierte con marca de agua' })
+  freeWatermarkMaxPages!: number;
+
+  /**
    * Teléfono de soporte para los avisos de error. Va en la sesión para no pedirlo
    * aparte; sin sesión está en `GET /v1/support`.
    */

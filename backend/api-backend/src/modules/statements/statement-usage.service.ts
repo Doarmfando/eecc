@@ -62,6 +62,12 @@ export interface MonthlyQuotaReservation {
   maxPages: number | undefined;
   /** Reserva a resolver al terminar la subida. Nula si el plan no tiene tope de cobro. */
   reservationId: string | null;
+  /**
+   * Solo para el plan Gratuito (ADR-0023): un PDF con más páginas que esto sale
+   * con marca de agua, sin CSV y sin consumir. Se envía al worker como
+   * `watermark_above_pages`. Ausente: el resultado nunca lleva marca.
+   */
+  watermarkAbovePages?: number;
 }
 
 /** Un lote tal como se muestra: con su saldo y, si es una compra, lo que se pagó. */
@@ -174,6 +180,7 @@ export class StatementUsageService {
   private readonly logger = new Logger(StatementUsageService.name);
   private readonly vidaDeReservaMs: number;
   private readonly zonaHoraria: string;
+  private readonly topeConMarca: number;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -181,6 +188,7 @@ export class StatementUsageService {
     private readonly commercial: CommercialService,
   ) {
     this.vidaDeReservaMs = config.get('WORKER_TIMEOUT_MS', { infer: true }) + MARGEN_DE_RESERVA_MS;
+    this.topeConMarca = config.get('FREE_WATERMARK_MAX_PAGES', { infer: true });
     this.zonaHoraria = config.get('BUSINESS_TIMEZONE', { infer: true });
   }
 
@@ -371,8 +379,10 @@ export class StatementUsageService {
    * lo apartado.
    *
    * Sin nada disponible: `UPLOAD_IN_PROGRESS` si es porque otra subida en curso
-   * lo tiene apartado; si no, `MEMBERSHIP_EXPIRED`, `TRIAL_ALREADY_USED` o
-   * `MONTHLY_PAGE_QUOTA_EXCEEDED`, según la membresía.
+   * lo tiene apartado; si no, `MEMBERSHIP_EXPIRED` o `MONTHLY_PAGE_QUOTA_EXCEEDED`,
+   * según la membresía. Un Gratuito vigente no se rechaza: convierte con marca de
+   * agua hasta `FREE_WATERMARK_MAX_PAGES` (ADR-0023): `TRIAL_ALREADY_USED` ya no
+   * sale de aquí.
    */
   async reserveMonthlyQuota(
     organizationId: string,
@@ -398,9 +408,20 @@ export class StatementUsageService {
         (lote) => ({ ...this.conSaldo(lote, ahora), id: lote.id }),
       );
       const libre = lotes.reduce((total, lote) => total + disponible(lote), 0);
+      // Plan Gratuito (ADR-0023): un archivo que pasa lo que le queda se convierte
+      // igual, con marca de agua y sin consumir, hasta `FREE_WATERMARK_MAX_PAGES`.
+      const topeConMarca =
+        maxPagesPerDocument === null
+          ? this.topeConMarca
+          : Math.min(this.topeConMarca, maxPagesPerDocument);
+      const conMarca = reglas.prueba && !reglas.expirada;
       if (libre <= 0) {
         if (lotes.some((lote) => sinConsumir(lote) > 0)) {
           throw new ConflictException({ code: 'UPLOAD_IN_PROGRESS' });
+        }
+        if (conMarca) {
+          // Ya usó sus páginas gratis: nada que apartar, todo sale con marca.
+          return { maxPages: topeConMarca, reservationId: null, watermarkAbovePages: 0 };
         }
         throw this.sinSaldo(reglas, lotes);
       }
@@ -418,6 +439,15 @@ export class StatementUsageService {
         },
         select: { id: true },
       });
+      if (conMarca) {
+        // Lo apartado cubre un PDF que entra en sus páginas; uno más largo, hasta el
+        // tope con marca, sale con marca y la reserva se libera sin consumir.
+        return {
+          maxPages: Math.max(techo, topeConMarca),
+          reservationId: reserva.id,
+          watermarkAbovePages: techo,
+        };
+      }
       return { maxPages: techo, reservationId: reserva.id };
     });
   }

@@ -227,6 +227,50 @@ class InternalApiTests(TestCase):
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["page_count"], 2)
 
+    def test_a_document_over_the_free_pages_comes_watermarked_and_without_csv(self) -> None:
+        long_statement = self.directory / "tres-paginas-gratis.pdf"
+        create_synthetic_bcp_pdf(long_statement, page_count=3)
+
+        response = self._upload(long_statement.read_bytes(), watermark_above_pages="2")
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertTrue(payload["watermarked"])
+        self.assertEqual([artifact["kind"] for artifact in payload["artifacts"]], ["XLSX"])
+        job_directory = self.settings.artifact_root / payload["job_id"]
+        self.assertEqual(list(job_directory.glob("*.csv")), [])
+
+    def test_a_document_within_the_free_pages_comes_clean(self) -> None:
+        response = self._upload(watermark_above_pages="1")
+
+        payload = response.json()
+        self.assertFalse(payload["watermarked"])
+        self.assertIn("CSV", [artifact["kind"] for artifact in payload["artifacts"]])
+
+    def test_with_no_free_pages_left_any_document_is_watermarked(self) -> None:
+        marked = self._upload(watermark_above_pages="0").json()
+        clean = self._upload().json()
+
+        self.assertTrue(marked["watermarked"])
+        self.assertFalse(clean["watermarked"])
+        # Nunca se comparten: el limpio no reutiliza el marcado ni al revés.
+        self.assertNotEqual(marked["job_id"], clean["job_id"])
+
+    def test_a_document_pdfium_cannot_count_is_watermarked(self) -> None:
+        with patch("statement_worker.api.app.count_pdf_pages", return_value=None):
+            payload = self._upload(watermark_above_pages="5").json()
+
+        self.assertTrue(payload["watermarked"])
+
+    def test_rejects_an_implausible_free_page_threshold(self) -> None:
+        for value in ("-1", "100001"):
+            with self.subTest(value=value):
+                response = self._upload(watermark_above_pages=value)
+                self.assertEqual(response.status_code, 422)
+                self.assertEqual(response.json(), {"code": "INVALID_JOB_OPTIONS"})
+        # Lo que ni siquiera es un número lo rechaza la validación del formulario.
+        self.assertEqual(self._upload(watermark_above_pages="muchas").status_code, 422)
+
     def test_rejects_an_implausible_page_limit(self) -> None:
         for value in ("0", "-3", "100001"):
             with self.subTest(value=value):

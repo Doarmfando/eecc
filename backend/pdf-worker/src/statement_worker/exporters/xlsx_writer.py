@@ -4,14 +4,21 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+from functools import cache
+from importlib.resources import files
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
 from openpyxl import Workbook, load_workbook
+from openpyxl.drawing.image import Image as WorkbookImage
+from openpyxl.drawing.spreadsheet_drawing import AbsoluteAnchor
+from openpyxl.drawing.xdr import XDRPoint2D, XDRPositiveSize2D
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 from openpyxl.worksheet.worksheet import Worksheet
+from PIL import Image as PillowImage
 
 from statement_worker.domain.errors import ArtifactPublicationError
 from statement_worker.services.atomic_artifact import publish_artifact_atomically
@@ -32,6 +39,21 @@ _HEADER_FILL = PatternFill(fill_type="solid", start_color="FF17365D")
 _HEADER_FONT = Font(bold=True, color="FFFFFFFF")
 _HEADER_ALIGNMENT = Alignment(horizontal="center", vertical="center", wrap_text=True)
 _TEXT_ALIGNMENT = Alignment(vertical="top", wrap_text=False)
+
+# Marca de agua de ATLAS para los resultados de un Gratuito que pasa sus páginas
+# gratis. Se repite en mosaico encima de los datos de cada hoja.
+_WATERMARK_PACKAGE = "statement_worker.exporters"
+_WATERMARK_RESOURCE = ("recursos", "marca-de-agua-atlas.png")
+# Cada mosaico en pantalla, en píxeles: la mitad del original (1414 x 2000), para
+# que el logotipo se repita seguido y pese menos dentro del libro.
+_WATERMARK_TILE_PX = (707, 1000)
+_WATERMARK_COLORS = 32
+# Aproximaciones de Excel a 96 ppp: alto de fila por defecto, ancho por defecto
+# de columna (en caracteres) y la conversión de ese ancho a píxeles.
+_ROW_HEIGHT_PX = 20
+_DEFAULT_COLUMN_WIDTH = 8.43
+# Unidades de dibujo de Office (EMU) por píxel a 96 ppp.
+_EMU_PER_PIXEL = 9525
 
 
 def _table_style() -> TableStyleInfo:
@@ -54,7 +76,50 @@ def _apply_document_properties(workbook: Workbook, plan: WorkbookPlan) -> None:
     # openpyxl reescribe `modified` al guardar; solo expone el instante de proceso.
 
 
-def _write_sheet(workbook: Workbook, sheet: SpreadsheetSheet) -> None:
+@cache
+def _watermark_png() -> bytes:
+    """La marca reducida al tamaño del mosaico, leída y reducida una sola vez."""
+
+    resource = files(_WATERMARK_PACKAGE).joinpath(*_WATERMARK_RESOURCE)
+    with resource.open("rb") as handle, PillowImage.open(handle) as original:
+        reduced = original.convert("RGBA").resize(
+            _WATERMARK_TILE_PX, PillowImage.Resampling.LANCZOS
+        )
+    # Una paleta corta conserva la transparencia y deja cada mosaico en unos 25 KB
+    # en lugar de más de 100: el libro lleva una copia por mosaico.
+    tile = reduced.quantize(colors=_WATERMARK_COLORS, method=PillowImage.Quantize.FASTOCTREE)
+    buffer = BytesIO()
+    tile.save(buffer, format="PNG", optimize=True)
+    return buffer.getvalue()
+
+
+def _column_pixels(width: float | None) -> int:
+    return int((width if width is not None else _DEFAULT_COLUMN_WIDTH) * 7 + 5)
+
+
+def _cover_with_watermark(worksheet: Worksheet, sheet: SpreadsheetSheet) -> None:
+    """Cubre con la marca todo el rango usado de la hoja, encima de las celdas.
+
+    Las imágenes flotan sobre la hoja: no cambian ningún valor, así que la
+    verificación del libro sigue comparando las mismas celdas.
+    """
+
+    tile_width, tile_height = _WATERMARK_TILE_PX
+    width = sum(_column_pixels(column.width) for column in sheet.columns)
+    height = (len(sheet.rows) + 1) * _ROW_HEIGHT_PX
+    png = _watermark_png()
+    for top in range(0, max(height, 1), tile_height):
+        for left in range(0, max(width, 1), tile_width):
+            image = WorkbookImage(BytesIO(png))
+            image.width, image.height = tile_width, tile_height
+            image.anchor = AbsoluteAnchor(
+                pos=XDRPoint2D(left * _EMU_PER_PIXEL, top * _EMU_PER_PIXEL),
+                ext=XDRPositiveSize2D(tile_width * _EMU_PER_PIXEL, tile_height * _EMU_PER_PIXEL),
+            )
+            worksheet.add_image(image)
+
+
+def _write_sheet(workbook: Workbook, sheet: SpreadsheetSheet, *, watermark: bool = False) -> None:
     worksheet: Worksheet = workbook.create_sheet(title=sheet.name)
 
     for column_index, column in enumerate(sheet.columns, start=1):
@@ -85,10 +150,15 @@ def _write_sheet(workbook: Workbook, sheet: SpreadsheetSheet) -> None:
         worksheet.add_table(table)
     else:
         worksheet.auto_filter.ref = reference
+    if watermark:
+        _cover_with_watermark(worksheet, sheet)
 
 
-def write_workbook_plan(plan: WorkbookPlan, path: Path) -> None:
-    """Escribe el plan ya validado en un archivo XLSX cerrado."""
+def write_workbook_plan(plan: WorkbookPlan, path: Path, *, watermark: bool = False) -> None:
+    """Escribe el plan ya validado en un archivo XLSX cerrado.
+
+    Con `watermark`, cada hoja queda cubierta por la marca de agua de ATLAS.
+    """
 
     validate_workbook_plan(plan)
     workbook = Workbook()
@@ -98,7 +168,7 @@ def write_workbook_plan(plan: WorkbookPlan, path: Path) -> None:
             workbook.remove(default_sheet)
         _apply_document_properties(workbook, plan)
         for sheet in plan.sheets:
-            _write_sheet(workbook, sheet)
+            _write_sheet(workbook, sheet, watermark=watermark)
         workbook.save(str(path))
     finally:
         workbook.close()
@@ -172,13 +242,14 @@ def export_workbook_plan(
     target: Path,
     *,
     overwrite: bool = False,
+    watermark: bool = False,
 ) -> None:
     """Escribe, verifica y recién entonces publica el XLSX en su destino."""
 
     validate_workbook_plan(plan)
     publish_artifact_atomically(
         target,
-        writer=lambda path: write_workbook_plan(plan, path),
+        writer=lambda path: write_workbook_plan(plan, path, watermark=watermark),
         verifier=lambda path: verify_workbook_file(plan, path),
         overwrite=overwrite,
     )

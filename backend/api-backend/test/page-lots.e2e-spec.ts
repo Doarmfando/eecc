@@ -136,6 +136,7 @@ describeDatabase('Lotes de páginas (base real)', () => {
           WORKER_TIMEOUT_MS: 120_000,
           BUSINESS_TIMEZONE: 'America/Lima',
           RETAINED_STATEMENTS_PER_USER: 3,
+          FREE_WATERMARK_MAX_PAGES: 5,
         })[clave],
     } as unknown as ConfigService<AppConfig, true>;
     usage = new StatementUsageService(db, config, new CommercialService(db));
@@ -216,18 +217,23 @@ describeDatabase('Lotes de páginas (base real)', () => {
     expect(lotes).toBe(1);
   });
 
-  it('la prueba gratuita da 3 páginas en total, una sola vez', async () => {
+  it('la prueba gratuita da 3 páginas en total, una sola vez; después, solo con marca (ADR-0023)', async () => {
     const userId = await persona('GRATUITO');
 
     const primera = await usage.reserveMonthlyQuota(organizationId, userId, 1000);
-    expect(primera.maxPages).toBe(3);
+    expect(primera).toMatchObject({ maxPages: 5, watermarkAbovePages: 3 });
     await prisma.$transaction((tx) =>
       usage.settleReservation(tx, primera.reservationId as string, 3),
     );
 
-    expect(await codigoDe(usage.reserveMonthlyQuota(organizationId, userId, 1000))).toBe(
-      'TRIAL_ALREADY_USED',
-    );
+    // Gastadas sus 3 páginas ya no se rechaza: convierte con marca sin apartar nada.
+    await expect(usage.reserveMonthlyQuota(organizationId, userId, 1000)).resolves.toEqual({
+      maxPages: 5,
+      reservationId: null,
+      watermarkAbovePages: 0,
+    });
+    const lotes = await prisma.pageLot.findMany({ where: { organizationId, userId } });
+    expect(lotes).toHaveLength(1);
     const membresia = await prisma.organizationMembership.findUniqueOrThrow({
       where: { organizationId_userId: { organizationId, userId } },
     });

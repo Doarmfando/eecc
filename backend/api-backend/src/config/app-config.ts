@@ -113,6 +113,16 @@ export class AppConfig {
   RETAINED_STATEMENTS_PER_USER = 3;
 
   /**
+   * Páginas que un plan Gratuito convierte con marca de agua cuando el archivo
+   * pasa lo que le queda de sus páginas gratis (ADR-0023). Un archivo más largo
+   * se rechaza, para que nadie convierta documentos grandes sin pagar.
+   */
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  FREE_WATERMARK_MAX_PAGES = 5;
+
+  /**
    * Teléfono de soporte que muestran los avisos de error, para que quien llame
    * pueda dictar el código y la referencia. Vacío: los avisos dicen que se avise
    * a un administrador. Se publica sin sesión en `GET /v1/support`.
@@ -191,6 +201,7 @@ const NUMERIC_KEYS = new Set<keyof AppConfig>([
   'MAX_UPLOAD_BYTES',
   'SESSION_TTL_HOURS',
   'RETAINED_STATEMENTS_PER_USER',
+  'FREE_WATERMARK_MAX_PAGES',
 ]);
 
 export function validateConfig(raw: Record<string, unknown>): AppConfig {

@@ -470,6 +470,8 @@ model JobAttempt {
   rowCount         Int?             @map("row_count")
   movementCount    Int?             @map("movement_count")
   pageCount        Int?             @map("page_count")
+  /// Plan Gratuito: salió con marca de agua, sin CSV y sin consumir (ADR-0023).
+  watermarked      Boolean          @default(false)
   /// Invariantes evaluadas por el worker: [{code, status}], esquema versionado por `checksVersion`.
   checks           Json?
   checksVersion    Int              @default(1) @map("checks_version")

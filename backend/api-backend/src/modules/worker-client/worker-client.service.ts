@@ -63,6 +63,9 @@ export class WorkerClientService {
     if (request.maxPages !== undefined) {
       form.append('max_pages', String(request.maxPages));
     }
+    if (request.watermarkAbovePages !== undefined) {
+      form.append('watermark_above_pages', String(request.watermarkAbovePages));
+    }
 
     const headers: Record<string, string> = {};
     if (request.requestId) {
@@ -235,6 +238,7 @@ function isWorkerPayload(body: unknown): body is WorkerJobPayload {
       isWarningPages(candidate.warning_pages, candidate.page_count)) &&
     Array.isArray(candidate.checks) &&
     Array.isArray(candidate.artifacts) &&
-    typeof candidate.reused === 'boolean'
+    typeof candidate.reused === 'boolean' &&
+    (candidate.watermarked === undefined || typeof candidate.watermarked === 'boolean')
   );
 }

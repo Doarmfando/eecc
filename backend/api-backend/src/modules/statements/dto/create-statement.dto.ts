@@ -109,6 +109,13 @@ export class JobResponseDto {
   @ApiProperty() reused!: boolean;
 
   /**
+   * Plan Gratuito: el PDF pasaba sus páginas gratis y se convirtió con marca de
+   * agua, sin CSV y sin consumir (ADR-0023).
+   */
+  @ApiProperty({ description: 'Resultado con marca de agua y sin CSV' })
+  watermarked!: boolean;
+
+  /**
    * Documentos borrados para respetar el cupo de la membresía al guardar este. La
    * interfaz lo avisa: la persona eligió cuál, pero debe saber que ya no está.
    */

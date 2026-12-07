@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from asyncio import Semaphore
+from dataclasses import replace
 from pathlib import Path
 from shutil import rmtree
 from tempfile import mkdtemp
@@ -30,7 +31,11 @@ from statement_worker.extractors.registry import (
     resolve_strategy,
     specialised_strategy_ids,
 )
-from statement_worker.services.page_limit import MAX_PAGE_LIMIT, enforce_page_limit
+from statement_worker.services.page_limit import (
+    MAX_PAGE_LIMIT,
+    count_pdf_pages,
+    enforce_page_limit,
+)
 from statement_worker.services.pdf_unlock import unlock_pdf
 from statement_worker.services.source_file_name import normalize_source_file_name
 from statement_worker.services.statement_job import (
@@ -131,6 +136,7 @@ def _process_document(
     options: StatementJobOptions,
     password: str | None,
     max_pages: int | None = None,
+    watermark_above_pages: int | None = None,
 ) -> StatementJobResult:
     """Todo el trabajo bloqueante de un documento, aislado del bucle de eventos."""
 
@@ -138,6 +144,15 @@ def _process_document(
     readable = unlock_pdf(stored, stored.with_name("unlocked.pdf"), password=password)
     # Antes de detectar y extraer: rechazar 400 páginas no debe costar leerlas.
     enforce_page_limit(readable, max_pages)
+    if watermark_above_pages is not None:
+        # La API manda las páginas gratis que le quedan a un Gratuito: si el
+        # documento trae más, se convierte igual, pero con el Excel cubierto por la
+        # marca de agua y sin CSV (el texto no puede llevarla). Va antes de calcular
+        # la identidad del trabajo, que incluye la marca. Si pdfium no puede contar,
+        # se marca por seguridad.
+        page_count = count_pdf_pages(readable)
+        if page_count is None or page_count > watermark_above_pages:
+            options = replace(options, watermark=True, export_xlsx=True, export_csv=False)
 
     # Sin estrategia pedida, el documento decide: primero las plantillas
     # conocidas y solo después el respaldo genérico.
@@ -207,6 +222,9 @@ def _build_router() -> APIRouter:
         # Páginas que admite la membresía de quien sube. Lo decide la API; el worker
         # solo cuenta y rechaza. Sin valor, no hay límite.
         max_pages: Annotated[int | None, Form()] = None,
+        # Páginas gratis que le quedan a un Gratuito. Un documento más largo sale con
+        # marca de agua y sin CSV. Lo decide la API; sin valor, nunca hay marca.
+        watermark_above_pages: Annotated[int | None, Form()] = None,
     ) -> JSONResponse:
         settings: WorkerSettings = request.app.state.settings
         if (
@@ -216,6 +234,10 @@ def _build_router() -> APIRouter:
                 and len(source_file_name) > _MAX_SOURCE_FILE_NAME_LENGTH
             )
             or (max_pages is not None and not 1 <= max_pages <= MAX_PAGE_LIMIT)
+            or (
+                watermark_above_pages is not None
+                and not 0 <= watermark_above_pages <= MAX_PAGE_LIMIT
+            )
         ):
             return JSONResponse(
                 status_code=HTTP_UNPROCESSABLE_CONTENT,
@@ -254,6 +276,7 @@ def _build_router() -> APIRouter:
                     options=options,
                     password=pdf_password or None,
                     max_pages=max_pages,
+                    watermark_above_pages=watermark_above_pages,
                 )
         finally:
             rmtree(upload_directory, ignore_errors=True)

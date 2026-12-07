@@ -9,6 +9,8 @@ export interface AttemptWithRelations {
   rowCount: number | null;
   movementCount: number | null;
   pageCount: number | null;
+  /** Resultado con marca de agua y sin CSV (ADR-0023). */
+  watermarked?: boolean;
   checks: Prisma.JsonValue | null;
   /** Una fila por aviso; los que se pueden ubicar, una por página. */
   warnings: { code: string; page?: number | null }[];
@@ -54,6 +56,7 @@ export function toJobResponse(input: JobResponseInput): JobResponseDto {
       name: artifactName(artifact.objectKey),
     })),
     reused: input.reused,
+    watermarked: attempt.watermarked ?? false,
     replacedStatements: input.replacedStatements ?? [],
   };
 }

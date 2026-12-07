@@ -268,7 +268,11 @@ function construir(inicial: Partial<Estado> = {}): {
   } as unknown as PrismaService;
   const config = {
     get: (clave: string): unknown =>
-      ({ WORKER_TIMEOUT_MS: 120_000, BUSINESS_TIMEZONE: 'America/Lima' })[clave],
+      ({
+        WORKER_TIMEOUT_MS: 120_000,
+        BUSINESS_TIMEZONE: 'America/Lima',
+        FREE_WATERMARK_MAX_PAGES: 5,
+      })[clave],
   } as unknown as ConfigService<AppConfig, true>;
   const quote = jest.fn().mockResolvedValue({
     productCode: 'RECARGA',
@@ -496,7 +500,7 @@ describe('StatementUsageService: reservar y confirmar', () => {
     });
   });
 
-  it('sin saldo dice por qué: periodo agotado, prueba usada o membresía vencida', async () => {
+  it('sin saldo dice por qué: periodo agotado o membresía vencida', async () => {
     const agotado = construir({
       legado: [{ pageCount: 50, occurredAt: new Date('2026-11-20T15:00:00Z') }],
     });
@@ -507,20 +511,6 @@ describe('StatementUsageService: reservar y confirmar', () => {
         meta: { used: 50, quota: 50 },
       },
     );
-
-    const pruebaUsada = construir({
-      miembro: {
-        ...PERSONAL,
-        trialUsedAt: new Date('2026-10-01T00:00:00Z'),
-        plan: { code: 'GRATUITO', monthlyPageQuota: 3, trialOneTime: true },
-      },
-    });
-    await expect(
-      rechazo(pruebaUsada.service.reserveMonthlyQuota(ORG, USUARIO, 1000)),
-    ).resolves.toMatchObject({
-      status: 403,
-      code: 'TRIAL_ALREADY_USED',
-    });
 
     const vencida = construir({
       miembro: { ...PERSONAL, planExpiresOn: new Date('2026-11-01T00:00:00Z') },
@@ -546,8 +536,10 @@ describe('StatementUsageService: reservar y confirmar', () => {
       miembro: { ...PERSONAL, plan: { code: 'GRATUITO', monthlyPageQuota: 3, trialOneTime: true } },
     });
 
+    // Aparta sus 3 páginas; un PDF de hasta 5 entra igual, pero con marca (ADR-0023).
     const primera = await service.reserveMonthlyQuota(ORG, USUARIO, 1000);
-    expect(primera.maxPages).toBe(3);
+    expect(primera).toMatchObject({ maxPages: 5, watermarkAbovePages: 3 });
+    expect(estado.reservas[0]?.pages).toBe(3);
     expect(estado.miembro?.trialUsedAt).toEqual(AHORA);
     expect(estado.lotes).toEqual([
       expect.objectContaining({
@@ -560,9 +552,51 @@ describe('StatementUsageService: reservar y confirmar', () => {
     await service.settleReservation(tx, primera.reservationId as string, 2);
 
     await expect(service.reserveMonthlyQuota(ORG, USUARIO, 1000)).resolves.toMatchObject({
-      maxPages: 1,
+      maxPages: 5,
+      watermarkAbovePages: 1,
     });
     expect(estado.lotes).toHaveLength(1);
+  });
+
+  it('con la prueba gastada no rechaza: hasta 5 páginas con marca, sin apartar nada (ADR-0023)', async () => {
+    const { service, estado } = construir({
+      miembro: {
+        ...PERSONAL,
+        trialUsedAt: new Date('2026-10-01T00:00:00Z'),
+        plan: { code: 'GRATUITO', monthlyPageQuota: 3, trialOneTime: true },
+      },
+    });
+
+    await expect(service.reserveMonthlyQuota(ORG, USUARIO, 1000)).resolves.toEqual({
+      maxPages: 5,
+      reservationId: null,
+      watermarkAbovePages: 0,
+    });
+    // El tope técnico del plan manda si es menor que el de la marca.
+    await expect(service.reserveMonthlyQuota(ORG, USUARIO, 2)).resolves.toMatchObject({
+      maxPages: 2,
+      watermarkAbovePages: 0,
+    });
+    expect(estado.reservas).toHaveLength(0);
+  });
+
+  it('la marca de agua es solo del Gratuito vigente: vencido se rechaza, un plan de pago no la recibe', async () => {
+    const gratuitoVencido = construir({
+      miembro: {
+        ...PERSONAL,
+        trialUsedAt: new Date('2026-10-01T00:00:00Z'),
+        planExpiresOn: new Date('2026-11-01T00:00:00Z'),
+        plan: { code: 'GRATUITO', monthlyPageQuota: 3, trialOneTime: true },
+      },
+    });
+    await expect(
+      rechazo(gratuitoVencido.service.reserveMonthlyQuota(ORG, USUARIO, 1000)),
+    ).resolves.toMatchObject({ status: 403, code: 'MEMBERSHIP_EXPIRED' });
+
+    // Un plan de pago con saldo no recibe `watermarkAbovePages`: su PDF nunca lleva marca.
+    const personal = construir();
+    const reserva = await personal.service.reserveMonthlyQuota(ORG, USUARIO, 1000);
+    expect(reserva).not.toHaveProperty('watermarkAbovePages');
   });
 
   it('un plan sin tope de cobro no reserva nada: solo el tope técnico', async () => {

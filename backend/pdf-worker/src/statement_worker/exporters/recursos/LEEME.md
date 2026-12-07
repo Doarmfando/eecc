@@ -1,7 +1,11 @@
 # Recursos de los exportadores
 
 - `marca-de-agua-atlas.png`: marca de agua de ATLAS (logotipo repetido, fondo transparente,
-  1414 x 2000, proporción A4 vertical). La entregó el usuario el 2026-12-07 para los resultados
-  del plan Gratuito que pasen el límite de páginas. **Todavía no se usa**: falta decidir cuántas
-  páginas consume ese caso, si se procesa el documento entero y dónde va la marca en el Excel
-  (el CSV no admite imágenes). Ver §25 en `docs/roadmap/tareas-en-curso.md`.
+  1414 x 2000, proporción A4 vertical). La entregó el usuario el 2026-12-07.
+
+  Se usa cuando la API manda `watermark_above_pages` (las páginas gratis que le quedan a un
+  Gratuito) y el documento trae más páginas que eso: el Excel sale con la marca reducida a
+  707 x 1000 y repetida en mosaico **encima** de los datos de todas las hojas, y no se publica
+  CSV (el texto no puede llevar la marca). La marca forma parte de la identidad del trabajo, así
+  que un resultado con marca y uno limpio del mismo PDF nunca se comparten. Ver
+  `exporters/xlsx_writer.py` y `api/app.py`.

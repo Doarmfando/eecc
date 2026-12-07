@@ -481,3 +481,67 @@ class SourceFileNameJobTests(TestCase):
         for name in ("", "  espacios.pdf ", "carpeta/estado.pdf", "a\u202eb.pdf", "x" * 256):
             with self.subTest(name=name[:20]), self.assertRaises(ValueError):
                 StatementJobOptions(source_file_name=name)
+
+
+class WatermarkJobTests(TestCase):
+    """Un Gratuito que pasa sus páginas gratis recibe solo el Excel, con la marca."""
+
+    def setUp(self) -> None:
+        self.directory = Path.cwd() / f".test_watermark_job_{uuid4().hex}"
+        self.directory.mkdir()
+        self.addCleanup(rmtree, self.directory, True)
+        self.artifacts = self.directory / "artifacts"
+        self.artifacts.mkdir()
+        self.pdf_path = self.directory / "statement.pdf"
+        create_synthetic_bcp_pdf(self.pdf_path)
+        self.strategy = resolve_strategy()
+
+    def _run(self, options: StatementJobOptions) -> StatementJobResult:
+        return run_statement_job(
+            self.pdf_path,
+            strategy=self.strategy,
+            artifact_root=self.artifacts,
+            options=options,
+            temporary_root=self.directory,
+        )
+
+    def test_a_watermark_publishes_only_the_workbook(self) -> None:
+        with self.assertRaises(ValueError):
+            StatementJobOptions(watermark=True)
+        with self.assertRaises(ValueError):
+            StatementJobOptions(watermark=True, export_xlsx=False, export_csv=False)
+        with self.assertRaises(ValueError):
+            StatementJobOptions(watermark=True, export_xlsx=False, export_csv=True)
+
+        options = StatementJobOptions(watermark=True, export_csv=False)
+        self.assertTrue(options.fingerprint.endswith("|watermark"))
+        # Sin marca, la identidad es la de siempre: ningún trabajo publicado cambia.
+        self.assertNotIn("watermark", StatementJobOptions(export_csv=False).fingerprint)
+
+    def test_the_watermark_is_part_of_the_identity_and_survives_reuse(self) -> None:
+        marked = self._run(StatementJobOptions(watermark=True, export_csv=False))
+        clean = self._run(StatementJobOptions(export_csv=False))
+
+        self.assertTrue(marked.watermarked)
+        self.assertFalse(clean.watermarked)
+        self.assertNotEqual(marked.job_id, clean.job_id)
+        self.assertEqual([artifact.kind for artifact in marked.artifacts], [ArtifactKind.XLSX])
+        self.assertTrue(marked.as_payload()["watermarked"])
+
+        again = self._run(StatementJobOptions(watermark=True, export_csv=False))
+        self.assertTrue(again.reused)
+        self.assertTrue(again.watermarked)
+        self.assertEqual(again.job_id, marked.job_id)
+
+    def test_a_manifest_from_before_the_watermark_reads_as_clean(self) -> None:
+        result = self._run(StatementJobOptions())
+        manifest = self.artifacts / result.job_id / "result.json"
+        document = json.loads(manifest.read_text(encoding="utf-8"))
+        del document["result"]["watermarked"]
+        manifest.write_text(json.dumps(document), encoding="utf-8")
+
+        previous = read_job_manifest(manifest.parent)
+
+        self.assertIsNotNone(previous)
+        assert previous is not None
+        self.assertFalse(previous.watermarked)

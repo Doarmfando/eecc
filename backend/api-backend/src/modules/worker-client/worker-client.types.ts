@@ -30,6 +30,8 @@ export interface WorkerJobPayload {
   checks: WorkerCheck[];
   artifacts: WorkerArtifact[];
   reused: boolean;
+  /** Resultado con marca de agua y sin CSV (ADR-0023). Ausente en un worker anterior. */
+  watermarked?: boolean;
 }
 
 export interface WorkerProcessRequest {
@@ -45,5 +47,10 @@ export interface WorkerProcessRequest {
    * extraer y rechaza con `PDF_PAGE_LIMIT_EXCEEDED`; sin valor, no hay límite.
    */
   maxPages?: number;
+  /**
+   * Plan Gratuito (ADR-0023): si el PDF tiene más páginas que esto, el worker lo
+   * convierte con marca de agua y sin CSV. Sin valor, nunca lleva marca.
+   */
+  watermarkAbovePages?: number;
   requestId?: string;
 }

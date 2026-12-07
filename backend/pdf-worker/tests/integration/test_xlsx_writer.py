@@ -295,3 +295,57 @@ class XlsxWriterIntegrationTests(TestCase):
 
                 with self.assertRaises(ArtifactPublicationError):
                     verify_workbook_file(plan, target)
+
+
+class WatermarkWorkbookTests(TestCase):
+    """La marca de agua cubre cada hoja sin tocar ninguna celda."""
+
+    def setUp(self) -> None:
+        self.directory = Path.cwd() / f".test_xlsx_watermark_{uuid4().hex}"
+        self.directory.mkdir()
+        self.addCleanup(rmtree, self.directory, True)
+
+    @staticmethod
+    def _media(path: Path) -> list[str]:
+        with ZipFile(path) as archive:
+            return [name for name in archive.namelist() if name.startswith("xl/media/")]
+
+    def test_with_a_watermark_every_sheet_is_covered_and_cells_are_intact(self) -> None:
+        plan = _sample_plan()
+        target = self.directory / "marcado.xlsx"
+
+        export_workbook_plan(plan, target, watermark=True)
+
+        media = self._media(target)
+        self.assertGreaterEqual(len(media), len(plan.sheets))
+        self.assertTrue(all(name.endswith(".png") for name in media))
+        # Las imágenes flotan sobre la hoja: los valores siguen siendo los validados.
+        verify_workbook_file(plan, target)
+
+    def test_without_a_watermark_the_workbook_has_no_images(self) -> None:
+        plan = _sample_plan()
+        target = self.directory / "limpio.xlsx"
+
+        export_workbook_plan(plan, target)
+
+        self.assertEqual(self._media(target), [])
+
+    def test_a_long_sheet_gets_more_than_one_tile(self) -> None:
+        plan = _sample_plan()
+        sheet = plan.sheets[0]
+        long_sheet = SpreadsheetSheet(
+            name=sheet.name,
+            table_name=sheet.table_name,
+            columns=sheet.columns,
+            rows=sheet.rows * 60,
+        )
+        long_plan = WorkbookPlan(
+            schema_id=plan.schema_id,
+            schema_version=plan.schema_version,
+            sheets=(long_sheet,),
+        )
+        target = self.directory / "largo.xlsx"
+
+        write_workbook_plan(long_plan, target, watermark=True)
+
+        self.assertGreater(len(self._media(target)), 1)
