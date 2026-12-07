@@ -41,6 +41,13 @@ export class JobListItemDto {
   @ApiProperty() warningCount!: number;
   @ApiProperty() artifactCount!: number;
 
+  /**
+   * Plan Gratuito: salió con marca de agua y sin CSV (ADR-0023). Sin CSV no entra
+   * en las vistas consolidadas, y el Historial lo dice en vez de dejarlo sin datos.
+   */
+  @ApiProperty({ description: 'Resultado con marca de agua y sin CSV' })
+  watermarked!: boolean;
+
   /** Si lo subió quien consulta. El cupo de retención es por persona. */
   @ApiProperty() uploadedByMe!: boolean;
 }

@@ -120,6 +120,7 @@ interface JobRow {
   attempts: {
     extractorId: string | null;
     movementCount: number | null;
+    watermarked: boolean;
     warnings: { code: string }[];
     _count: { artifacts: number };
   }[];
@@ -137,6 +138,7 @@ function toListItem(job: JobRow, viewerUserId: string | null): JobListItemDto {
     movementCount: attempt?.movementCount ?? 0,
     warningCount: new Set(attempt?.warnings.map((warning) => warning.code)).size,
     artifactCount: attempt?._count.artifacts ?? 0,
+    watermarked: attempt?.watermarked ?? false,
     // Nulo contra nulo no cuenta: un documento subido por una credencial de
     // servicio no es «mío» aunque quien mire tampoco tenga usuario.
     uploadedByMe: viewerUserId !== null && job.statement.uploadedById === viewerUserId,

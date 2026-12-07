@@ -87,7 +87,7 @@ describe('JobsService.list', () => {
     return { service: new JobsService(prisma), findMany };
   }
 
-  function row(index: number): unknown {
+  function row(index: number, watermarked = false): unknown {
     return {
       id: `3333333${String(index)}-3333-4333-8333-333333333333`,
       statementId: 'statement-id',
@@ -98,6 +98,7 @@ describe('JobsService.list', () => {
         {
           extractorId: 'bcp-coordinate-v1',
           movementCount: 5,
+          watermarked,
           // Tres filas, dos códigos: un aviso ubicado en dos páginas cuenta una vez.
           warnings: [
             { code: 'BCP_BALANCE_MISMATCH' },
@@ -130,7 +131,16 @@ describe('JobsService.list', () => {
       artifactCount: 6,
       uploadedByMe: true,
       sourceFileName: 'Cuenta sintética agosto.pdf',
+      watermarked: false,
     });
+  });
+
+  it('dice qué documentos salieron con marca de agua (ADR-0023)', async () => {
+    const { service } = buildList([row(1, true), row(2)]);
+
+    const result = await service.list(ORGANIZATION_ID, USER_ID);
+
+    expect(result.items.map((item) => item.watermarked)).toEqual([true, false]);
   });
 
   it('una credencial de servicio ve solo lo subido por credenciales de servicio', async () => {
@@ -195,6 +205,7 @@ describe('JobsService.list', () => {
       movementCount: 0,
       warningCount: 0,
       artifactCount: 0,
+      watermarked: false,
     });
   });
 });
