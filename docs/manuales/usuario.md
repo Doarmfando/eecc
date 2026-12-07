@@ -35,11 +35,25 @@ En **Nuevo documento**:
 Cada conversión descuenta las páginas del PDF de tu saldo, también cuando el resultado requiere
 revisión. Si el procesamiento falla, no se descuenta nada.
 
+### Con la membresía Gratuito: resultado con marca de agua
+
+Si tienes la membresía **Gratuito** y el PDF tiene más páginas de las que te quedan de tu prueba (o
+ya la usaste), igual puedes convertirlo, siempre que tenga **hasta 5 páginas**:
+
+- El Excel sale con la **marca de agua de ATLAS** encima de cada hoja.
+- **No hay CSV** para ese resultado.
+- **No se descuentan páginas** de tu saldo.
+
+La aplicación te lo avisa antes de enviar el archivo y en el resultado. Si compras páginas, puedes
+volver a subir el mismo PDF y saldrá **sin marca** (y entonces sí descuenta sus páginas). Un PDF de más
+de 5 páginas no se puede convertir sin páginas suficientes.
+
 ## 3. Tu saldo de páginas: *Mi saldo*
 
 Tus páginas vienen en **lotes**, cada uno con su propio vencimiento:
 
-- **Prueba gratuita**: unas pocas páginas una sola vez. No vence.
+- **Prueba gratuita**: unas pocas páginas una sola vez. No vence. Cuando se acaban, la membresía
+  Gratuito sigue convirtiendo PDF cortos con marca de agua (ver [sección 2](#2-convertir-un-estado-de-cuenta)).
 - **Tu membresía**: las páginas de cada periodo (por ejemplo, 50 al mes en Personal). Las que no
   uses vencen al terminar el periodo.
 - **Compras**: Recargas y paquetes Profesional. Cada compra vence a los días indicados (90, por
@@ -103,7 +117,7 @@ Muestra los cuatro productos de ATLAS con su precio actual:
 
 | Producto | Para qué sirve |
 | --- | --- |
-| **Gratuito** | Probar la conversión con unas pocas páginas, una sola vez |
+| **Gratuito** | Probar la conversión con unas pocas páginas, una sola vez; después, PDF cortos con marca de agua |
 | **Personal** | Suscripción mensual: páginas cada mes, más Historial, Centro Financiero y Calendario |
 | **Recargas** | Comprar páginas sueltas sin cambiar de membresía |
 | **Profesional** | Paquetes grandes de páginas para procesar en volumen, sin suscripción |

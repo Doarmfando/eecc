@@ -13,6 +13,30 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-07 — El Gratuito convierte con marca de agua cuando pasa sus páginas gratis
+
+- Hecho: un Gratuito vigente ya no se rechaza con `TRIAL_ALREADY_USED`. Si el PDF pasa las páginas gratis que le
+  quedan, se convierte entero, hasta `FREE_WATERMARK_MAX_PAGES` (5, variable de `eecc-api`): el Excel sale con la
+  marca de ATLAS en mosaico encima de cada hoja, sin CSV y sin descontar páginas (la reserva se libera). La API
+  manda `watermark_above_pages` al worker, guarda `job_attempts.watermarked` (migración
+  `20261207020000_resultado_con_marca_de_agua`) con una clave de idempotencia propia (`:marca`, para que tras
+  comprar el mismo PDF salga limpio) y descarta un resultado limpio por encima de lo apartado (worker anterior). La
+  sesión publica `freeWatermarkMaxPages` y la respuesta del trabajo, `watermarked`.
+- Decisión: [ADR-0023](../decisiones/ADR-0023-gratuito-con-marca-de-agua.md). Se procesa el documento entero y no
+  se consume nada; el CSV no se publica porque el texto no puede llevar la marca. El worker marca por seguridad si
+  no puede contar las páginas. Pillow se declara en el extra `excel` del worker (ya llegaba con pdfplumber).
+- Verificación: `check.ps1` del worker en verde (404 pruebas, 7 omitidas; Ruff y mypy). API: las 2 pruebas que
+  esperaban el rechazo ahora esperan la conversión con marca, y hay pruebas nuevas en `statement-usage.service.spec`
+  (prueba gastada: hasta 5 páginas sin apartar; Gratuito vencido sigue en `MEMBERSHIP_EXPIRED`; un plan de pago no
+  recibe la marca) y en `statements.service.spec` (con marca no descuenta, repetir reutiliza, después de comprar sale
+  limpio y descuenta, un resultado limpio de más se descarta): 113 pruebas de `statements` en verde. La prueba de
+  base real `page-lots.e2e` se actualizó pero no se pudo correr en local (credenciales de la base de pruebas).
+- Subido en `4146998`. Ese commit trajo además un archivo suelto `dasdasd` y un fallo de formato (Prettier) en
+  `statements.service.spec.ts` que hace fallar el `npm run check` de la API; se corrigen aparte.
+- Pendiente: avisos del frontend (antes de subir y en el resultado), desplegar primero el worker y después la API,
+  activar el despliegue automático con cada push a `main` y probarlo en producción. Para después: recomendar
+  registrarse cuando un Gratuito gaste sus 3 páginas. Ver §25.
+
 ## 2026-12-07 — Marca de agua de ATLAS guardada en el worker
 
 - Hecho: el usuario entregó la marca de agua (logotipo de ATLAS repetido, fondo transparente, 1414 x 2000, A4

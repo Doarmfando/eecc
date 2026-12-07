@@ -1,7 +1,7 @@
 # Mapa de producción: dónde vive cada cosa
 
 Léelo antes de desplegar o de tocar `Dockerfile.api`, `frontend/vercel.json` o la configuración de
-Railway o Vercel. Estado verificado el 2026-12-05.
+Railway o Vercel. Estado verificado el 2026-12-07.
 
 > **La página tiene una sola copia: la de Railway.** Hasta el 2026-12-05 había una segunda en Vercel
 > (`eecc.vercel.app`). Desde ese día Vercel ya no sirve la página: redirige cada ruta a Railway (ver
@@ -49,8 +49,8 @@ GitHub: Doarmfando/eecc   (aquí se hace push, solo a main)
 | Pieza | Dónde | Dirección | Cómo se despliega hoy |
 | --- | --- | --- | --- |
 | Página | Railway, dentro de `eecc-api` | `eecc-api-production-c75cc0b1.up.railway.app` | Con la API, en la misma imagen |
-| API | Railway, `eecc-api` | La misma, en `/v1` | **A mano** (ver abajo) |
-| Worker | Railway, `eecc-worker` | Solo red privada (`eecc-worker.railway.internal:8000`) | **A mano** |
+| API | Railway, `eecc-api` | La misma, en `/v1` | **Solo, con cada push a `main`** (ver abajo) |
+| Worker | Railway, `eecc-worker` | Solo red privada (`eecc-worker.railway.internal:8000`) | **Solo, con cada push a `main`** |
 | Base de datos | Railway, `Postgres` | Solo red privada | Plugin; las migraciones las aplica `eecc-api` al arrancar |
 | Redirección vieja | Vercel, proyecto `eecc` | `eecc.vercel.app` | Ya no se despliega (ver abajo) |
 
@@ -66,25 +66,37 @@ envía al mismo sitio. Detalle en [`railway.md`](railway.md).
 
 ## Cómo se despliega hoy
 
-### Railway: no se despliega solo
+### Railway: se despliega solo con cada push a `main`
 
-Desde el 2026-11-26, `eecc-api` y `eecc-worker` **no tienen disparador de despliegue**: el repositorio
-sigue conectado, pero sin rama. Un push a `main` **no** llega a producción. Lo desactivó Codex el
-2026-11-26 a las 12:42 (hora de Lima), con autorización del usuario, para subir la reestructuración
-comercial a `main` sin publicarla («modo manual hasta el lanzamiento»). No quedó registrado en el
-repositorio, y una persona del equipo creyó que su push «no funcionaba». El 2026-12-04 se desplegó
-a mano todo lo pendiente, con autorización del usuario.
+Desde el 2026-12-07, `eecc-api` y `eecc-worker` **tienen otra vez disparador en `main`**: cada push a
+`main` construye y publica los dos servicios, y `eecc-api` aplica las migraciones al arrancar. Lo
+reconectó el agente a pedido del usuario («primero despliégalo y luego hazlo automático»), justo después
+de desplegar a mano `4146998` (Gratuito con marca de agua). Sin revisar «check suites»: no espera a que
+pase ninguna verificación de GitHub.
+
+Consecuencias que hay que tener presentes:
+
+- **Lo que entra en `main` sale a producción.** Corre los chequeos antes del push, no después.
+- **Los dos servicios se publican a la vez**, no primero el worker. Si un cambio necesita que el worker
+  nuevo esté antes que la API (un campo nuevo del contrato que la API exige), súbelo en dos pushes:
+  primero el del worker, y el de la API cuando el worker ya esté en `SUCCESS`.
+- **Una migración se aplica sola.** Una destructiva necesita autorización antes del push, no del
+  despliegue.
+
+Historia: entre el 2026-11-26 y el 2026-12-07 no hubo disparador (lo quitó Codex, con autorización del
+usuario, para subir la reestructuración comercial a `main` sin publicarla, «modo manual hasta el
+lanzamiento»), y todo se desplegaba a mano.
 
 Para comprobarlo:
 
 ```bash
-railway environment config --json   # source.repo sin "branch" = sin disparador
-railway api 'query($p:String!,$e:String!,$s:String!){ deploymentTriggers(projectId:$p, environmentId:$e, serviceId:$s){ edges { node { branch } } } }' \
-  --raw-var p=<proyecto> --raw-var e=<entorno> --raw-var s=<servicio>   # edges vacío = sin disparador
-railway deployment list -s eecc-api --json   # qué commit corre producción
+railway environment config --json   # source.repo con "branch": "main" = con disparador
+railway api 'query($p:String!,$e:String!,$s:String!){ deploymentTriggers(projectId:$p, environmentId:$e, serviceId:$s){ edges { node { branch } } } }'   --raw-var p=<proyecto> --raw-var e=<entorno> --raw-var s=<servicio>   # edges vacío = sin disparador
+railway deployment list -s eecc-api --json   # qué commit corre producción (meta.commitHash)
 ```
 
-Despliegue a mano: desde una copia limpia del commit, para que no suba nada que esté fuera de Git.
+Despliegue a mano, si hace falta (por ejemplo, para publicar el worker antes que la API): desde una copia
+limpia del commit, para que no suba nada que esté fuera de Git.
 
 ```bash
 git archive <sha> | tar -x -C <carpeta-temporal>
@@ -93,10 +105,9 @@ railway up -p <proyecto> -e production -s eecc-worker --detach   # primero el wo
 railway up -p <proyecto> -e production -s eecc-api --detach
 ```
 
-Para volver a desplegar solo con cada push, conecta la rama `main` en los dos servicios: en el panel, en
-*Settings → Source* de cada servicio, o con `railway service source connect --repo Doarmfando/eecc
---branch main -s <servicio>`. **Pide autorización antes**: a partir de ahí, cada push a `main` (incluidas
-las migraciones) sale a producción sin revisión.
+Para volver al modo manual, desconecta la rama en los dos servicios: en el panel, en *Settings → Source*
+de cada servicio. **Pide autorización antes** y regístralo aquí: la última vez no quedó escrito y una
+persona del equipo creyó que su push «no funcionaba».
 
 ### Vercel: dado de baja, solo redirige
 

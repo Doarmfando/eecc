@@ -122,6 +122,11 @@ El prompt pide «mecanismos razonables para prevenir el abuso de la prueba gratu
   (`period_key = 'TRIAL'`), y `trial_used_at` no vuelve a nulo aunque la persona cambie de plan y
   regrese a Gratuito.
 - **Cada PDF tiene un tope técnico de páginas** (`max_pages_per_document`), independiente del saldo.
+- **Después de la prueba, solo con marca de agua.** Un Gratuito que gastó sus páginas sigue
+  convirtiendo PDF de hasta `FREE_WATERMARK_MAX_PAGES` (5) páginas, con el Excel cubierto por la
+  marca de ATLAS, sin CSV y sin descontar
+  ([ADR-0023](../decisiones/ADR-0023-gratuito-con-marca-de-agua.md)). No sirve como entregable final,
+  así que no reemplaza a comprar páginas.
 
 **Cuándo revisar esto:** si se abre el registro público, hacen falta como mínimo verificación del
 correo, un límite de altas por origen y alguna señal para detectar varias cuentas de la misma

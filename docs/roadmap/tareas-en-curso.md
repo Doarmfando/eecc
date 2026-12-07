@@ -628,9 +628,37 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
 - [?] ¿Subir el cupo de 3 documentos (`RETAINED_STATEMENTS_PER_USER` en Railway) ahora que no se elige cuál sale?
 - [x] Archivo de la marca de agua en el worker:
   `backend/pdf-worker/src/statement_worker/exporters/recursos/marca-de-agua-atlas.png` (logotipo repetido, fondo
-  transparente, 1414 x 2000). Todavía no lo usa ningún exportador.
-- [ ] Gratuito: aceptar un archivo con más páginas que el saldo y entregar el resultado con esa marca de agua
-  que siempre aparece. Falta decidir: cuántas páginas consume, si se procesa
-  el documento entero y dónde va la marca en el Excel y el CSV.
+  transparente, 1414 x 2000). Desde `4146998` la usa el Excel del Gratuito con marca (ADR-0023).
+- [x] Gratuito: aceptar un archivo con más páginas que el saldo y entregar el resultado con esa marca de agua
+  que siempre aparece. Decidido ([ADR-0023](../decisiones/ADR-0023-gratuito-con-marca-de-agua.md)): hasta
+  `FREE_WATERMARK_MAX_PAGES` (5) páginas, se procesa el documento entero, no descuenta páginas, la marca va en
+  mosaico encima de cada hoja del Excel y no se publica CSV.
+- [x] Worker: con `watermark_above_pages` cuenta las páginas y, si el PDF trae más (o no puede contarlas),
+  exporta el Excel con marca y sin CSV y responde `watermarked`. La marca entra en la identidad del trabajo.
+  Pruebas en `test_xlsx_writer.py`, `test_statement_job.py` y `test_api_statements.py`; `check.ps1` en verde.
+- [x] API: la reserva de un Gratuito vigente ya no rechaza con `TRIAL_ALREADY_USED`; manda al worker
+  `watermark_above_pages`, no registra consumo con marca y libera la reserva, guarda `job_attempts.watermarked`
+  (migración `20261207020000_resultado_con_marca_de_agua`) con clave de idempotencia propia (`:marca`) y descarta
+  un resultado limpio por encima de lo apartado. La sesión publica `freeWatermarkMaxPages`. Pruebas actualizadas
+  (las 2 que esperaban el rechazo) y nuevas: con marca no descuenta, repetir con marca reutiliza, después de
+  comprar el mismo PDF sale limpio y un resultado limpio de más se descarta. Subido en `4146998`.
+- [ ] Frontend (en curso): antes de subir, avisar «este archivo saldrá con marca de agua y sin CSV»; en el
+  resultado, avisar que tiene marca y que con páginas compradas sale limpio; sus pruebas.
+- [x] Quitar el archivo suelto `dasdasd` y corregir el formato (Prettier) de `statements.service.spec.ts`, que
+  entraron con `4146998` y hacían fallar el `npm run check` de la API: `38a8d1b`.
+- [x] Desplegar a mano `4146998`: primero `eecc-worker` (`9cdb0366`, `SUCCESS`), después `eecc-api` (`623bc2cc`,
+  `SUCCESS`, aplicó `20261207020000_resultado_con_marca_de_agua` al arrancar).
+- [x] Activar el despliegue automático de `eecc-worker` y `eecc-api` con cada push a `main` (pedido del usuario el
+  2026-12-07) y actualizar el [mapa de producción](../despliegue/README.md). Al conectarlo, Railway publicó
+  `38a8d1b` en los dos servicios.
+- [x] El Historial (`GET /v1/jobs`) también dice `watermarked`, para que un documento con marca (sin CSV) no se
+  ofrezca a las vistas consolidadas sin explicación (hallazgo de la revisión).
+- [?] ¿Los resultados con marca cuentan para el cupo de 3 documentos? Hoy sí: pueden desplazar uno limpio ya
+  cobrado, y el mismo PDF puede ocupar dos lugares (con marca y limpio).
+- [?] La marca son imágenes sobre la hoja: en Excel se quitan con «Ir a → Especial → Objetos → Suprimir». ¿Se
+  protege la hoja (sube la dificultad, no es seguridad real)?
+- [ ] Probarlo en producción.
+- [ ] Después (anotado por el usuario): cuando un Gratuito gaste sus 3 páginas, recomendarle registrarse / pasar a
+  un plan.
 - [ ] Futuro (dicho por el usuario): panel de administración para decidir cuándo y dónde va la marca de agua, con
   cambios en la base de datos para registrarlo.

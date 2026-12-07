@@ -31,7 +31,7 @@ Abreviaturas de archivo: `usage.spec` = `src/modules/statements/statement-usage.
 | # | Escenario | Prueba | Tipo |
 | --- | --- | --- | --- |
 | 1 | Registro de usuario gratuito | `personal-migration.e2e`: *ensaya el corte…*: tras el corte, un alta sin plan indicado resuelve Gratuito. **Hasta el corte (etapa 6) el predeterminado sigue siendo Básica**, a propósito ([informe](../roadmap/migracion-a-personal.md)) | Base real |
-| 2 | Tres páginas, una sola vez | `lotes.e2e`: *la prueba gratuita da 3 páginas en total, una sola vez*; `usage.spec`: *la prueba gratuita se entrega una vez…* | Base real |
+| 2 | Tres páginas, una sola vez | `lotes.e2e`: *la prueba gratuita da 3 páginas en total, una sola vez; después, solo con marca (ADR-0023)*; `usage.spec`: *la prueba gratuita se entrega una vez…* y *con la prueba gastada no rechaza…*; `statements.spec`: *Gratuito con marca de agua (ADR-0023)* | Base real |
 | 3 | Activación de Personal | `personal-payments.e2e`: *activa, reintenta el mismo pago, renueva sin duplicar cuota…*; `personal.service.spec`: *asienta el pago y mantiene el inicio del periodo pagado* | Base real |
 | 4 | Cincuenta páginas mensuales | `lotes.e2e`: *gasta primero el periodo y después la compra…*; `usage.spec`: *crea el lote del periodo una sola vez…* | Base real |
 | 5 | Compra de recargas | `usage.spec`: *registra la compra con el precio del catálogo y vence al terminar el día 90* | Unidad |

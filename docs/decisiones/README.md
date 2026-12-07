@@ -46,3 +46,4 @@ Los Architecture Decision Records (ADR) explican decisiones duraderas y sus cons
 - [`ADR-0018-cobro-por-paginas-acumuladas-y-tope-tecnico.md`](ADR-0018-cobro-por-paginas-acumuladas-y-tope-tecnico.md)
 - [`ADR-0019-modelo-comercial-de-cuatro-productos.md`](ADR-0019-modelo-comercial-de-cuatro-productos.md)
 - [`ADR-0022-el-historial-no-ofrece-borrar-ni-reemplazar.md`](ADR-0022-el-historial-no-ofrece-borrar-ni-reemplazar.md)
+- [`ADR-0023-gratuito-con-marca-de-agua.md`](ADR-0023-gratuito-con-marca-de-agua.md)
