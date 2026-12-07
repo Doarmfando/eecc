@@ -135,6 +135,19 @@ calendario en diciembre de 2026)
 - «Es confuso, ¿no? Documéntalo y que el agente lo sepa y lo tenga bien claro, para en el
   futuro quitar uno solo» → §24 (mapa de producción y quitar una de las dos copias del frontend).
 
+**2026-12-07** (llegó en la sesión de la landing, con una imagen de los planes nuevos: Gratuito S/ 0.00 con 3
+páginas una sola vez; Personal S/ 19.90 al mes con 50 páginas, «Más completo»; Profesional 500/2,000/6,000
+páginas por S/ 29.90/59.90/89.90, 90 días, pago único)
+
+- «Ya estos son los planes nuevos» → §25 (textos de *Planes y precios*; precios y visibilidad en el catálogo).
+- «Quita lo de Reemplazar y eliminar documentos del historial» → §25.
+- «Un gran detalle en el formato del gratuito, que permita cargar un archivo pasando el límite de hojas sin
+  problemas, te pasaré una marca de agua, para que siempre aparezca» → §25.
+- «(Actualizar panel administrativo para marcas de agua cuando y donde agregar, obviamente modificar la bd
+  para agregar y registrarlo todo, eso del paréntesis será futuro)» → §25, futuro.
+- «Si puedes hazlo» → §25: hacerlo desde la sesión de la landing.
+- «Comitea y pushea lo que se pueda de eecc» → §25: commit y push a `main`. El despliegue en Railway no se pidió.
+
 ## Forma de trabajo
 
 - [x] Plan de trabajo armado y ejecutado de corrido, sin pausas para preguntar.
@@ -584,3 +597,28 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
 - [ ] Opcional: borrar el proyecto `eecc` en el panel de Vercel (necesita sesión de Vercel de Fortex). Al
   borrarlo, `eecc.vercel.app` deja de redirigir.
 
+
+## 25. Planes nuevos en *Planes y precios* (2026-12-07)
+
+- [x] Textos de las tarjetas alineados con la imagen (`frontend/src/pages/products-page.tsx`): Gratuito
+  «Convierte PDF a Excel» y «Descarga tu archivo»; Personal con la etiqueta «Más completo», «Todo lo del
+  Gratuito», sus tres vistas y «Herramientas de gestión personal»; Profesional «Procesa grandes volúmenes»,
+  «Vigencia de N días», «Pago único» y «Sin necesidad de suscripción». Prueba ampliada en
+  `products-page.test.tsx`.
+- [x] La tarjeta de Personal ya no dice «Reemplazar y eliminar documentos del historial» (ni «Futuras funciones
+  de gestión personal», que la imagen tampoco trae).
+- [x] `npm run check` del frontend en verde. De paso: `export-ui.test.tsx` con `timeout` propio porque llegaba a
+  los 5 s con la máquina cargada.
+- [x] Commit y push a `main` (pedido del usuario).
+- [ ] Despliegue manual de `eecc-api` en Railway: no se pidió; espera el «sí» del usuario.
+- [?] Precios, páginas y vigencias ya salen del catálogo; si alguno no coincide con la imagen, se corrige en el
+  panel «Planes y membresías», sin desplegar. La imagen no muestra ATLAS Recargas: ¿se oculta del catálogo?
+  Personal sigue inactivo hasta el corte (etapa 6 de §21); su tarjeta dice «Próximamente» mientras tanto.
+- [?] «Quita lo de reemplazar y eliminar»: ¿solo el texto de la tarjeta (hecho) o también las funciones de
+  reemplazar, borrar y vaciar del Historial? Quitar el reemplazo choca con el cupo de documentos (ADR-0007,
+  ADR-0014): hoy, al pasarse del cupo, se elige qué documento reemplazar. Sin respuesta no se toca.
+- [ ] Gratuito: aceptar un archivo con más páginas que el saldo y entregar el resultado con una marca de agua
+  que siempre aparece. Falta el archivo de la marca de agua y decidir: cuántas páginas consume, si se procesa
+  el documento entero y dónde va la marca en el Excel y el CSV.
+- [ ] Futuro (dicho por el usuario): panel de administración para decidir cuándo y dónde va la marca de agua, con
+  cambios en la base de datos para registrarlo.

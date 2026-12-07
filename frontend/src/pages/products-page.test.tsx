@@ -90,6 +90,8 @@ describe('Planes y precios', () => {
     expect(gratuito).toHaveTextContent('3 páginas, una sola vez');
     expect(gratuito).toHaveTextContent('Tu membresía');
     expect(within(gratuito).getByText('Centro Financiero')).toBeInTheDocument();
+    expect(gratuito).toHaveTextContent('Convierte PDF a Excel');
+    expect(gratuito).toHaveTextContent('Descarga tu archivo');
 
     // Personal sigue retirado del catálogo: se presenta, pero sin precio.
     const personal = screen.getByRole('article', { name: 'ATLAS Personal' });
@@ -106,6 +108,10 @@ describe('Planes y precios', () => {
     expect(profesional).toHaveTextContent('Procesa más documentos en menos tiempo.');
     expect(profesional).toHaveTextContent(/500 páginas por S\/\s?29\.90/);
     expect(profesional).toHaveTextContent(/2,000 páginas por S\/\s?59\.90/);
+    expect(profesional).toHaveTextContent('Procesa grandes volúmenes');
+    expect(profesional).toHaveTextContent('Vigencia de 90 días');
+    expect(profesional).toHaveTextContent('Pago único');
+    expect(profesional).toHaveTextContent('Sin necesidad de suscripción');
     expect(profesional).toHaveTextContent('No habilita las vistas de Personal');
 
     expect(
@@ -121,5 +127,10 @@ describe('Planes y precios', () => {
     expect(personal).toHaveTextContent(/S\/\s?19\.90/);
     expect(personal).toHaveTextContent('al mes · 50 páginas por periodo');
     expect(personal).not.toHaveTextContent('Próximamente');
+    expect(personal).toHaveTextContent('Más completo');
+    expect(personal).toHaveTextContent('Todo lo del Gratuito');
+    expect(personal).toHaveTextContent('Herramientas de gestión personal');
+    // Planes de 2026-12-07: la tarjeta ya no anuncia reemplazar ni eliminar del historial.
+    expect(personal).not.toHaveTextContent(/Reemplazar y eliminar/);
   });
 });

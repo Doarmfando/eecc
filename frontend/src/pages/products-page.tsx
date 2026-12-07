@@ -117,7 +117,7 @@ function TarjetaGratuito({ plan, actual }: { plan: PlanOption; actual: boolean }
         />
       }
     >
-      <Incluye si={['Convertir PDF a Excel', 'Descargar el Excel']} no={VISTAS_DE_PERSONAL} />
+      <Incluye si={['Convierte PDF a Excel', 'Descarga tu archivo']} no={VISTAS_DE_PERSONAL} />
     </Producto>
   );
 }
@@ -129,7 +129,7 @@ function TarjetaPersonal({
   plan: PlanOption | null;
   actual: boolean;
 }): ReactNode {
-  let etiqueta: string | undefined;
+  let etiqueta = 'Más completo';
   if (actual) {
     etiqueta = 'Tu membresía';
   } else if (!plan) {
@@ -153,12 +153,7 @@ function TarjetaPersonal({
       }
     >
       <Incluye
-        si={[
-          'Todo lo de Gratuito',
-          ...VISTAS_DE_PERSONAL,
-          'Reemplazar y eliminar documentos del historial',
-          'Futuras funciones de gestión personal',
-        ]}
+        si={['Todo lo del Gratuito', ...VISTAS_DE_PERSONAL, 'Herramientas de gestión personal']}
       />
       <p className="text-xs text-muted-foreground">
         Las páginas del mes que no uses vencen con el periodo. Si cancelas, conservas lo que ya
@@ -209,9 +204,10 @@ function TarjetaProfesional({ paquetes }: { paquetes: CommercialProduct[] }): Re
     >
       <Incluye
         si={[
-          'Para procesar en volumen, sin suscripción',
-          `Cada paquete vence a los ${formatCount(dias)} días, por separado`,
-          'Puedes comprar varios',
+          'Procesa grandes volúmenes',
+          `Vigencia de ${formatCount(dias)} días`,
+          'Pago único',
+          'Sin necesidad de suscripción',
         ]}
         no={['No habilita las vistas de Personal']}
       />

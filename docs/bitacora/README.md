@@ -13,6 +13,23 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-07 — Textos de los planes nuevos en *Planes y precios*
+
+- Hecho: las tarjetas de `/productos` siguen la imagen de planes nuevos que envió el usuario. Gratuito: «Convierte PDF a
+  Excel» y «Descarga tu archivo». Personal: etiqueta «Más completo», «Todo lo del Gratuito», sus tres vistas y
+  «Herramientas de gestión personal»; ya no dice «Reemplazar y eliminar documentos del historial». Profesional: «Procesa
+  grandes volúmenes», «Vigencia de N días» (del catálogo), «Pago único» y «Sin necesidad de suscripción».
+- Decisión: solo se cambió el texto. Las funciones de reemplazar, borrar y vaciar el Historial siguen, porque el cupo
+  de documentos depende del reemplazo (ADR-0007, ADR-0014); queda como duda en §25. Precios, páginas, vigencias y qué
+  productos se venden siguen saliendo del catálogo (panel «Planes y membresías»).
+- Corrección: `export-ui.test.tsx` llegaba al tiempo límite de 5 s en el `npm run check` completo con la máquina
+  cargada (falló en dos pruebas distintas en tres corridas; con `--maxWorkers=2` pasa en menos de 4 s). Su `describe`
+  tiene ahora `{ timeout: 15000 }`. Trampa anotada en `calidad/fallos-y-trampas.md`.
+- Verificación: `npm run check` del frontend en verde (62 archivos, 475 pruebas y 1 omitida);
+  `products-page.test.tsx` comprueba los textos nuevos y que Personal ya no anuncia reemplazar ni eliminar.
+- Pendiente: despliegue manual en Railway (no pedido); Gratuito por encima del saldo con marca de agua (falta el
+  archivo y las reglas); a futuro, panel para la marca de agua. Ver §25.
+
 ## 2026-12-05 — Swagger fuera de producción
 
 - Hecho: la API solo publica Swagger (`/docs`) fuera de producción (`publicarDocumentacionDeLaApi`). En Railway, con
