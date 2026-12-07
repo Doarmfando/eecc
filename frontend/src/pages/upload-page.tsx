@@ -17,15 +17,13 @@ import {
 } from '@/features/statements/bank-selector';
 import { JobSummary } from '@/features/statements/job-summary';
 import { PageQuotaNotice } from '@/features/statements/page-quota-notice';
-import { ReplaceStatementDialog } from '@/features/statements/replace-statement-dialog';
 import { pideRevision } from '@/features/statements/review-result';
-import { replaceableStatements } from '@/features/statements/replaceable-statements';
 import {
   UploadForm,
   type PasswordProblem,
   type UploadFormValues,
 } from '@/features/statements/upload-form';
-import { useJobHistory, useMonthlyUsage, useUploadStatement } from '@/features/statements/queries';
+import { useMonthlyUsage, useUploadStatement } from '@/features/statements/queries';
 import type { ApiError } from '@/lib/api-error';
 import { paginasCompradas } from '@/lib/page-balance';
 import { cn } from '@/lib/utils';
@@ -110,12 +108,9 @@ export function UploadPage(): ReactNode {
   const { usuario, tieneFuncion } = useSession();
   const { notify } = useNotifications();
   const notifyError = useNotifyError();
-  const history = useJobHistory();
   const [selectedBank, setSelectedBank] = useState<BankId>('bcp');
   // El archivo recién elegido, para avisar cuántas páginas trae antes de enviarlo.
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  // Envío en espera de que la persona elija qué documento reemplazar.
-  const [awaitingChoice, setAwaitingChoice] = useState<UploadFormValues | null>(null);
 
   const cupo = cupoDe(usuario);
   const puedeElegir = tieneFuncion(FEATURE.HISTORY);
@@ -124,7 +119,6 @@ export function UploadPage(): ReactNode {
   const saldo = useMonthlyUsage();
   const vencida =
     usuario?.plan?.expired === true && (!saldo.data || paginasCompradas(saldo.data) === 0);
-  const replaceable = puedeElegir ? replaceableStatements(history.data?.items ?? []) : [];
 
   /** Lo que pasó, dicho en pantalla: convertido, reutilizado y qué se reemplazó. */
   function avisarResultado(job: Job, fileName: string): void {
@@ -179,30 +173,19 @@ export function UploadPage(): ReactNode {
     }
   }
 
-  function send(values: UploadFormValues, replaceStatementId?: string): void {
-    upload.mutate(
-      { ...values, ...(replaceStatementId ? { replaceStatementId } : {}) },
-      {
-        onSuccess: (job) => {
-          avisarResultado(job, values.file.name);
-          void navigate(`/jobs/${job.jobId}`, { state: { job } });
-        },
-        onError: (error) => {
-          // Siempre un aviso con el porqué y los datos para soporte; si es la
-          // contraseña, además se marca su campo.
-          notifyError(error, `No se pudo procesar «${values.file.name}»`);
-        },
+  // Al llegar al cupo no se pregunta cuál reemplazar: la API retira el más antiguo (ADR-0022).
+  function send(values: UploadFormValues): void {
+    upload.mutate(values, {
+      onSuccess: (job) => {
+        avisarResultado(job, values.file.name);
+        void navigate(`/jobs/${job.jobId}`, { state: { job } });
       },
-    );
-  }
-
-  function handleSubmit(values: UploadFormValues): void {
-    // En el cupo, antes de subir se pregunta cuál se reemplaza: después ya sería tarde.
-    if (puedeElegir && cupo > 0 && replaceable.length >= cupo) {
-      setAwaitingChoice(values);
-      return;
-    }
-    send(values);
+      onError: (error) => {
+        // Siempre un aviso con el porqué y los datos para soporte; si es la
+        // contraseña, además se marca su campo.
+        notifyError(error, `No se pudo procesar «${values.file.name}»`);
+      },
+    });
   }
 
   const currentStep = upload.isSuccess ? 3 : upload.isPending ? 1 : 0;
@@ -252,7 +235,7 @@ export function UploadPage(): ReactNode {
                     disabled={vencida}
                     pending={upload.isPending}
                     passwordProblem={passwordProblemOf(upload.error)}
-                    onSubmit={handleSubmit}
+                    onSubmit={send}
                     onFileSelected={setSelectedFile}
                     afterFile={<PageQuotaNotice selectedFile={selectedFile} />}
                   />
@@ -274,23 +257,6 @@ export function UploadPage(): ReactNode {
       </Card>
 
       {upload.isSuccess ? <JobSummary job={upload.data} /> : null}
-
-      <ReplaceStatementDialog
-        open={puedeElegir && awaitingChoice !== null}
-        fileName={awaitingChoice?.file.name ?? ''}
-        cupo={cupo}
-        planName={usuario?.plan?.name}
-        documents={replaceable}
-        onConfirm={(statementId) => {
-          if (puedeElegir && awaitingChoice) {
-            send(awaitingChoice, statementId);
-          }
-          setAwaitingChoice(null);
-        }}
-        onCancel={() => {
-          setAwaitingChoice(null);
-        }}
-      />
     </div>
   );
 }

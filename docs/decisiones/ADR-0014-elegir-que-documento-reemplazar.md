@@ -3,6 +3,8 @@
 - Estado: Aceptada
 - Fecha: 2026-10-17
 - Amplía: [ADR-0007](ADR-0007-cupo-de-documentos-por-persona.md)
+- Revisada por: [ADR-0022](ADR-0022-el-historial-no-ofrece-borrar-ni-reemplazar.md) (2026-12-07): la
+  interfaz ya no pregunta cuál reemplazar; la API sigue aceptando `replaceStatementId`.
 
 ## Contexto
 

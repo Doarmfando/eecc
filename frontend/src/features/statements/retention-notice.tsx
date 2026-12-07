@@ -41,15 +41,13 @@ export function RetentionNotice(): ReactNode {
       Se conservan tus <strong>{cupo}</strong> documentos más recientes
       {enElTope ? (
         <>
-          , y ya los tienes todos:{' '}
-          <strong>al procesar el siguiente elegirás cuál reemplazar</strong> (por defecto, el más
-          antiguo), que se borra con sus archivos. Descarga lo que necesites conservar.
+          , y ya los tienes todos: <strong>al procesar el siguiente se borra el más antiguo</strong>{' '}
+          con sus archivos. Descarga lo que necesites conservar.
         </>
       ) : (
         <>
           {' '}
-          ({mios} de {cupo} usados). Al superarlo eliges cuál reemplazar; por defecto, el más
-          antiguo, que se borra con sus archivos.
+          ({mios} de {cupo} usados). Al superarlo se borra el más antiguo con sus archivos.
         </>
       )}
     </p>

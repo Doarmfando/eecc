@@ -57,7 +57,7 @@ En *Mi saldo* ves:
 
 Las páginas se gastan **primero de lo que vence antes**, para que pierdas lo menos posible.
 
-**Importante:** borrar o reemplazar documentos **no devuelve páginas**. Lo que ya se procesó, ya se
+**Importante:** que un documento salga de tus guardados **no devuelve páginas**. Lo que ya se procesó, ya se
 consumió.
 
 ### Cómo comprar
@@ -71,16 +71,13 @@ Todavía no se paga dentro de la aplicación:
 
 ## 4. Tus documentos guardados
 
-La aplicación guarda tus **3 documentos más recientes**. Al convertir uno nuevo con el cupo lleno:
-
-- Si tu membresía incluye Historial, eliges cuál reemplazar (*Reemplazar y procesar*).
-- Si no, se reemplaza el más antiguo y se te avisa cuántos se retiraron.
+La aplicación guarda tus **3 documentos más recientes**. Al convertir uno nuevo con el cupo lleno,
+se retira el más antiguo y se te avisa cuál salió. Descarga antes lo que quieras conservar.
 
 ## 5. Historial (membresía Personal)
 
-Lista tus documentos convertidos, con buscador y filtros. Desde ahí puedes abrir el resultado,
-descargarlo o borrarlo (*Borrar documento*). Borrar un documento lo elimina para siempre y no
-devuelve páginas.
+Lista tus documentos convertidos, con buscador y filtros. Desde ahí puedes abrir el resultado y
+descargarlo.
 
 ## 6. Centro Financiero (membresía Personal)
 

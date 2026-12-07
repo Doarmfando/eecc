@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -86,10 +86,7 @@ function posts(mock: ReturnType<typeof vi.fn>): FormData[] {
     .map(([, init]) => (init as RequestInit).body as FormData);
 }
 
-async function subir(
-  fetchMock: ReturnType<typeof vi.fn>,
-  nombre = 'Setiembre.pdf',
-): Promise<ReturnType<typeof userEvent.setup>> {
+async function subir(nombre = 'Setiembre.pdf'): Promise<ReturnType<typeof userEvent.setup>> {
   render(
     <MemoryRouter initialEntries={['/']}>
       <App queryClient={createQueryClient()} />
@@ -100,11 +97,6 @@ async function subir(
     await screen.findByLabelText('Estado de cuenta en PDF'),
     new File(['%PDF-1.7'], nombre, { type: 'application/pdf' }),
   );
-  // Antes de enviar, que el historial ya haya respondido: si no, el cupo se
-  // evalúa contra una lista vacía y nunca pregunta qué reemplazar.
-  await waitFor(() => {
-    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/v1/jobs'), expect.anything());
-  });
   await user.click(screen.getByRole('button', { name: /Procesar estado de cuenta/ }));
   return user;
 }
@@ -113,60 +105,27 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('UploadPage: elegir qué documento reemplazar al llegar al cupo', () => {
-  it('propone el más antiguo y con un Enter lo reemplaza', async () => {
+describe('UploadPage: al llegar al cupo no se pregunta qué reemplazar (ADR-0022)', () => {
+  it('con el cupo lleno sube directamente y deja que la API retire el más antiguo', async () => {
     const fetchMock = stub(propios());
-    const user = await subir(fetchMock);
-
-    const dialog = await screen.findByRole('dialog', { name: /Ya tienes tus 3 documentos/ });
-    expect(within(dialog).getByText('Setiembre.pdf')).toBeInTheDocument();
-    expect(within(dialog).getByRole('radio', { name: /Junio\.pdf/ })).toBeChecked();
-    expect(within(dialog).getByText(/el más antiguo/)).toBeInTheDocument();
-    // Nada se sube hasta confirmar.
-    expect(posts(fetchMock)).toHaveLength(0);
-    expect(within(dialog).getByRole('button', { name: 'Reemplazar y procesar' })).toHaveFocus();
-
-    await user.keyboard('{Enter}');
+    await subir();
 
     await waitFor(() => {
       expect(posts(fetchMock)).toHaveLength(1);
     });
-    expect(posts(fetchMock)[0]?.get('replaceStatementId')).toBe('viejo');
+    expect(
+      screen.queryByRole('dialog', { name: /Ya tienes tus 3 documentos/ }),
+    ).not.toBeInTheDocument();
+    expect(posts(fetchMock)[0]?.has('replaceStatementId')).toBe(false);
   });
 
-  it('reemplaza el que la persona elige', async () => {
-    const fetchMock = stub(propios());
-    const user = await subir(fetchMock);
-    const dialog = await screen.findByRole('dialog');
-
-    await user.click(within(dialog).getByRole('radio', { name: /Agosto\.pdf/ }));
-    await user.keyboard('{Enter}');
-
-    await waitFor(() => {
-      expect(posts(fetchMock)).toHaveLength(1);
-    });
-    expect(posts(fetchMock)[0]?.get('replaceStatementId')).toBe('nuevo');
-  });
-
-  it('cancelar no sube nada', async () => {
-    const fetchMock = stub(propios());
-    const user = await subir(fetchMock);
-    const dialog = await screen.findByRole('dialog');
-
-    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(posts(fetchMock)).toHaveLength(0);
-  });
-
-  it('sin llegar al cupo sube directamente, sin preguntar', async () => {
+  it('sin llegar al cupo también sube directamente', async () => {
     const fetchMock = stub({ items: [], nextCursor: null });
-    await subir(fetchMock);
+    await subir();
 
     await waitFor(() => {
       expect(posts(fetchMock)).toHaveLength(1);
     });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(posts(fetchMock)[0]?.has('replaceStatementId')).toBe(false);
   });
 });

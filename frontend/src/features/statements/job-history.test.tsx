@@ -190,12 +190,15 @@ describe('aviso del cupo de documentos', () => {
     expect(await screen.findByText(/1 de 3 usados/)).toBeInTheDocument();
   });
 
-  it('advierte que al llegar al cupo habrá que elegir cuál reemplazar', async () => {
+  it('advierte que al llegar al cupo se borrará el más antiguo', async () => {
     // Es la advertencia que evita perder un documento sin haber sido avisado.
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, mios(3))));
     renderWithProviders(<JobHistory />);
 
-    expect(await screen.findByText(/elegirás cuál reemplazar/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/al procesar el siguiente se borra el más antiguo/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/elegirás cuál reemplazar/)).not.toBeInTheDocument();
   });
 
   it('no cuenta los documentos de otras personas: el cupo es por persona', async () => {

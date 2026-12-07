@@ -5,6 +5,8 @@
 - Amplía: [ADR-0016](ADR-0016-roles-y-membresias-como-catalogo.md) (la membresía tiene
   fecha de vencimiento) y [ADR-0007](ADR-0007-cupo-de-documentos-por-persona.md) (además
   del cupo, la persona puede borrar sus documentos cuando quiera).
+- Revisada por: [ADR-0022](ADR-0022-el-historial-no-ofrece-borrar-ni-reemplazar.md) (2026-12-07): la
+  interfaz ya no ofrece borrar ni vaciar; la API conserva el borrado.
 
 ## Contexto
 

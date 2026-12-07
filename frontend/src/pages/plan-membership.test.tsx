@@ -167,25 +167,12 @@ function posts(mock: ReturnType<typeof vi.fn>): FormData[] {
     .map(([, init]) => (init as RequestInit).body as FormData);
 }
 
-async function subir(
-  nombre: string,
-  historial?: ReturnType<typeof vi.fn>,
-): Promise<ReturnType<typeof userEvent.setup>> {
+async function subir(nombre: string): Promise<ReturnType<typeof userEvent.setup>> {
   const user = userEvent.setup();
   await user.upload(
     await screen.findByLabelText('Estado de cuenta en PDF'),
     new File(['%PDF-1.7'], nombre, { type: 'application/pdf' }),
   );
-  // Antes de enviar, que el historial ya haya respondido: si no, el cupo se
-  // evalúa contra una lista vacía y nunca pregunta qué reemplazar.
-  if (historial) {
-    await waitFor(() => {
-      expect(historial).toHaveBeenCalledWith(
-        expect.stringContaining('/v1/jobs'),
-        expect.anything(),
-      );
-    });
-  }
   await user.click(screen.getByRole('button', { name: /Procesar estado de cuenta/ }));
   return user;
 }
@@ -239,7 +226,7 @@ describe('Membresía Básica', () => {
 });
 
 describe('Membresía Atlas', () => {
-  it('con 20 guardados, el 21 propone el más antiguo, Enter lo reemplaza y se avisa', async () => {
+  it('con 20 guardados, el 21 se sube sin preguntar y se avisa cuál salió (ADR-0022)', async () => {
     const fetchMock = stub(SESION_ATLAS, propios(20), () =>
       jsonResponse(201, {
         ...JOB,
@@ -247,18 +234,15 @@ describe('Membresía Atlas', () => {
       }),
     );
     abrir();
-    const user = await subir('Setiembre.pdf', fetchMock);
-
-    const dialogo = await screen.findByRole('dialog', { name: /Ya tienes tus 20 documentos/ });
-    expect(within(dialogo).getByText(/Tu membresía Atlas guarda 20/)).toBeInTheDocument();
-    expect(within(dialogo).getByRole('radio', { name: /Doc 01\.pdf/ })).toBeChecked();
-    expect(within(dialogo).getAllByRole('radio')).toHaveLength(20);
-
-    await user.keyboard('{Enter}');
+    await subir('Setiembre.pdf');
 
     await waitFor(() => {
-      expect(posts(fetchMock)[0]?.get('replaceStatementId')).toBe('doc-01');
+      expect(posts(fetchMock)).toHaveLength(1);
     });
+    expect(
+      screen.queryByRole('dialog', { name: /Ya tienes tus 20 documentos/ }),
+    ).not.toBeInTheDocument();
+    expect(posts(fetchMock)[0]?.has('replaceStatementId')).toBe(false);
     expect(await screen.findByText('Se reemplazó «Doc 01.pdf»')).toBeInTheDocument();
     expect(screen.getByText('Setiembre.pdf convertido')).toBeInTheDocument();
   });

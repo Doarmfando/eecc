@@ -13,6 +13,22 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-07 — El Historial ya no ofrece borrar, vaciar ni elegir qué reemplazar
+
+- Hecho: el frontend deja de mostrar el botón de borrar de cada fila, «Vaciar historial», «Borrar este
+  documento» y el diálogo de qué reemplazar con el cupo lleno. La carga se envía sin `replaceStatementId` y la
+  API retira el más antiguo (ADR-0007). El aviso del Historial dice «al procesar el siguiente se borra el más
+  antiguo» y, tras subir, se avisa qué salió. Se borraron `DeleteStatementsDialog`, `ReplaceStatementDialog` y
+  `replaceableStatements`, que quedaron sin uso.
+- Decisión: [ADR-0022](../decisiones/ADR-0022-el-historial-no-ofrece-borrar-ni-reemplazar.md). El usuario
+  respondió que bastaba con que no se vieran y eligió «Ocultar todo, también reemplazar». La API no cambia;
+  descartar un resultado con discrepancias (§14) sigue borrando ese documento.
+- Verificación: `npm run check` del frontend en verde (62 archivos, 470 pruebas y 1 omitida). Las pruebas de
+  borrar y de elegir reemplazo (`delete-statements`, `upload-replace`, `plan-membership`) ahora comprueban que no
+  aparecen y que con el cupo lleno se sube directo, sin `replaceStatementId`. En una corrida previa, 6 pruebas de
+  *Planes* y *Usuarios* llegaron a los 5 s por carga de la máquina; solas y en la corrida siguiente pasan.
+- Pendiente: desplegar `eecc-api`; decidir si se sube el cupo de 3 documentos (variable en Railway).
+
 ## 2026-12-07 — Textos de los planes nuevos en *Planes y precios*
 
 - Hecho: las tarjetas de `/productos` siguen la imagen de planes nuevos que envió el usuario. Gratuito: «Convierte PDF a
@@ -27,8 +43,10 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
   tiene ahora `{ timeout: 15000 }`. Trampa anotada en `calidad/fallos-y-trampas.md`.
 - Verificación: `npm run check` del frontend en verde (62 archivos, 475 pruebas y 1 omitida);
   `products-page.test.tsx` comprueba los textos nuevos y que Personal ya no anuncia reemplazar ni eliminar.
-- Pendiente: despliegue manual en Railway (no pedido); Gratuito por encima del saldo con marca de agua (falta el
-  archivo y las reglas); a futuro, panel para la marca de agua. Ver §25.
+- Despliegue: `eecc-api` desde `b61d2e1` (`2c0fff55`, `SUCCESS`), con autorización del usuario. Sin migraciones ni
+  cambios en el worker; el paquete servido trae los textos nuevos.
+- Pendiente: Gratuito por encima del saldo con marca de agua (falta el archivo y las reglas); a futuro, panel para
+  la marca de agua. Ver §25.
 
 ## 2026-12-05 — Swagger fuera de producción
 

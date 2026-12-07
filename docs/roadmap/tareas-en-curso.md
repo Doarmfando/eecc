@@ -147,6 +147,9 @@ páginas por S/ 29.90/59.90/89.90, 90 días, pago único)
   para agregar y registrarlo todo, eso del paréntesis será futuro)» → §25, futuro.
 - «Si puedes hazlo» → §25: hacerlo desde la sesión de la landing.
 - «Comitea y pushea lo que se pueda de eecc» → §25: commit y push a `main`. El despliegue en Railway no se pidió.
+- «Haz el despliegue, ok si simplemente ya no se ven está bien, la marca de agua te la pasaré, despliegue lo
+  puedes hacer tú, el landing todavía no» → §25: desplegar `eecc-api`; ocultar del Historial lo de reemplazar y
+  borrar. Al preguntarle qué ocultar, eligió «Ocultar todo, también reemplazar».
 
 ## Forma de trabajo
 
@@ -610,13 +613,16 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
 - [x] `npm run check` del frontend en verde. De paso: `export-ui.test.tsx` con `timeout` propio porque llegaba a
   los 5 s con la máquina cargada.
 - [x] Commit y push a `main` (pedido del usuario).
-- [ ] Despliegue manual de `eecc-api` en Railway: no se pidió; espera el «sí» del usuario.
+- [x] Despliegue manual de `eecc-api` desde `b61d2e1` (textos de los planes): `2c0fff55`, `SUCCESS`. Sin
+  migraciones ni cambios en el worker. El paquete servido trae los textos nuevos y no el viejo.
 - [?] Precios, páginas y vigencias ya salen del catálogo; si alguno no coincide con la imagen, se corrige en el
   panel «Planes y membresías», sin desplegar. La imagen no muestra ATLAS Recargas: ¿se oculta del catálogo?
   Personal sigue inactivo hasta el corte (etapa 6 de §21); su tarjeta dice «Próximamente» mientras tanto.
-- [?] «Quita lo de reemplazar y eliminar»: ¿solo el texto de la tarjeta (hecho) o también las funciones de
-  reemplazar, borrar y vaciar del Historial? Quitar el reemplazo choca con el cupo de documentos (ADR-0007,
-  ADR-0014): hoy, al pasarse del cupo, se elige qué documento reemplazar. Sin respuesta no se toca.
+- [x] Ocultar del frontend borrar (por fila y en el resultado), «Vaciar historial» y el diálogo de qué reemplazar
+  al llegar al cupo ([ADR-0022](../decisiones/ADR-0022-el-historial-no-ofrece-borrar-ni-reemplazar.md)). Con el
+  cupo lleno la API retira el más antiguo; el aviso lo dice antes y después. La API no cambia.
+- [ ] Desplegar `eecc-api` con el cambio del Historial.
+- [?] ¿Subir el cupo de 3 documentos (`RETAINED_STATEMENTS_PER_USER` en Railway) ahora que no se elige cuál sale?
 - [ ] Gratuito: aceptar un archivo con más páginas que el saldo y entregar el resultado con una marca de agua
   que siempre aparece. Falta el archivo de la marca de agua y decidir: cuántas páginas consume, si se procesa
   el documento entero y dónde va la marca en el Excel y el CSV.

@@ -78,6 +78,8 @@ que se borra al superar el cupo. Un identificador ajeno se ignora. Las sesiones 
 reciben solo `replacedStatementCount` cuando el cupo sustituye documentos automáticamente.
 Vaciar el historial exige `HISTORY`. El resultado propio conserva la opción de borrar ese
 documento. [ADR-0014](../decisiones/ADR-0014-elegir-que-documento-reemplazar.md)
+Desde el 2026-12-07 la interfaz no usa `replaceStatementId` ni el borrado: no los muestra
+([ADR-0022](../decisiones/ADR-0022-el-historial-no-ofrece-borrar-ni-reemplazar.md)).
 
 `GET /v1/auth/me` devuelve `plan.accessEndsAt` para Personal con fecha de vigencia. El servidor
 evalúa la membresía en cada solicitud. El navegador usa ese instante para actualizar una sesión
