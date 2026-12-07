@@ -40,7 +40,9 @@ async function openTable() {
   return user;
 }
 
-describe('Exportar desde la Tabla', () => {
+// Escriben letra por letra y renderizan la Tabla entera: con todo el conjunto en paralelo
+// y la máquina cargada pasaban los 5 s por defecto (docs/calidad/fallos-y-trampas.md).
+describe('Exportar desde la Tabla', { timeout: 15000 }, () => {
   it('exporta todas las filas filtradas, con el orden de la pantalla y no solo la página', async () => {
     const user = await openTable();
     await user.click(screen.getByRole('button', { name: 'Cargo' }));
