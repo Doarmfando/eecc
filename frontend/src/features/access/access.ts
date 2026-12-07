@@ -76,6 +76,21 @@ export function cupoDe(usuario: SessionUser | null): number {
 }
 
 /**
+ * Plan Gratuito vigente (ADR-0023): hasta cuántas páginas convierte con marca de
+ * agua y sin CSV un archivo que pasa sus páginas gratis. Nulo si no aplica: otro
+ * plan, vencido, o una API anterior que no lo informa. El tope técnico por PDF
+ * manda si es menor, como en la API.
+ */
+export function topeConMarcaDeAgua(usuario: SessionUser | null): number | null {
+  const plan = usuario?.plan;
+  const tope = usuario?.freeWatermarkMaxPages;
+  if (!plan || plan.trialOneTime !== true || plan.expired === true || !tope || tope <= 0) {
+    return null;
+  }
+  return plan.maxPagesPerDocument === null ? tope : Math.min(tope, plan.maxPagesPerDocument);
+}
+
+/**
  * Páginas acumuladas al mes que admite su membresía, sumando todos los PDF que
  * sube; `null` sin tope fijo (se cotiza). No es el tope por archivo: ese es solo
  * una protección técnica y ya no se muestra (ADR-0018).

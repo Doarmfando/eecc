@@ -131,13 +131,21 @@ export function UploadPage(): ReactNode {
   }
 
   function avisarConvertido(job: Job, fileName: string): void {
+    // Plan Gratuito (ADR-0023): pasó sus páginas gratis y salió con marca, sin CSV.
+    const conMarca = job.watermarked === true;
     notify({
       id: `subida:${job.jobId}`,
-      variant: job.status === 'FAILED' ? 'warning' : 'success',
-      title: job.reused ? `${fileName} ya estaba convertido` : `${fileName} convertido`,
+      variant: job.status === 'FAILED' || conMarca ? 'warning' : 'success',
+      title: job.reused
+        ? `${fileName} ya estaba convertido`
+        : conMarca
+          ? `${fileName} convertido con marca de agua`
+          : `${fileName} convertido`,
       description: job.reused
         ? 'Se reutilizó el resultado anterior: no se borró ningún documento.'
-        : 'Revisa las validaciones y descarga el Excel o los CSV.',
+        : conMarca
+          ? 'El Excel lleva la marca de agua de ATLAS y no tiene CSV; no se descontaron páginas. Con páginas compradas sale limpio.'
+          : 'Revisa las validaciones y descarga el Excel o los CSV.',
     });
   }
 

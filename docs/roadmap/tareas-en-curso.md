@@ -642,8 +642,12 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
   un resultado limpio por encima de lo apartado. La sesión publica `freeWatermarkMaxPages`. Pruebas actualizadas
   (las 2 que esperaban el rechazo) y nuevas: con marca no descuenta, repetir con marca reutiliza, después de
   comprar el mismo PDF sale limpio y un resultado limpio de más se descarta. Subido en `4146998`.
-- [ ] Frontend (en curso): antes de subir, avisar «este archivo saldrá con marca de agua y sin CSV»; en el
-  resultado, avisar que tiene marca y que con páginas compradas sale limpio; sus pruebas.
+- [x] Frontend: antes de subir, avisa «Este archivo saldrá con marca de agua y sin CSV» (y, sin archivo elegido,
+  que puede seguir convirtiendo hasta 5 páginas con marca); en el resultado, «Este Excel tiene marca de agua y no
+  trae CSV» con enlaces a Saldo y Planes y precios; el Historial etiqueta «Con marca de agua» y esas filas no
+  entran al Centro Financiero ni al Calendario. `npm run check` en verde (484 pruebas).
+- [ ] Detalle menor: el diálogo de revisión dice «Se borró con su Excel y sus CSV» aunque el documento tuviera
+  marca (sin CSV).
 - [x] Quitar el archivo suelto `dasdasd` y corregir el formato (Prettier) de `statements.service.spec.ts`, que
   entraron con `4146998` y hacían fallar el `npm run check` de la API: `38a8d1b`.
 - [x] Desplegar a mano `4146998`: primero `eecc-worker` (`9cdb0366`, `SUCCESS`), después `eecc-api` (`623bc2cc`,

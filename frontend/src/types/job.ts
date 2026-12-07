@@ -53,6 +53,9 @@ export const jobSchema = z.object({
   checks: z.array(checkSchema),
   artifacts: z.array(artifactSchema),
   reused: z.boolean(),
+  // Plan Gratuito (ADR-0023): Excel con marca de agua y sin CSV, sin descontar
+  // páginas. Opcional con una API anterior.
+  watermarked: z.boolean().optional(),
   // Lo que el cupo retiró para guardar este documento. Opcional con una API anterior.
   replacedStatementCount: z.number().int().nonnegative().optional(),
   replacedStatements: z
@@ -75,6 +78,9 @@ export const jobListItemSchema = z.object({
   artifactCount: z.number().int().nonnegative(),
   // Opcional para no romper con una API anterior al cupo de retención.
   uploadedByMe: z.boolean().optional().default(false),
+  // Plan Gratuito (ADR-0023): Excel con marca de agua y sin CSV. Opcional con una
+  // API anterior.
+  watermarked: z.boolean().optional(),
 });
 
 export const jobListSchema = z.object({

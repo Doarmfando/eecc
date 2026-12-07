@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ApiError, describeError, describeErrorKind, errorCode } from '@/lib/api-error';
-import { BASIC_USER, TEST_USER } from '@/test/render';
+import { BASIC_USER, FREE_USER, TEST_USER } from '@/test/render';
 
 import {
   cupoDe,
@@ -10,6 +10,7 @@ import {
   puedeGestionarCuentas,
   resumenDePlan,
   tieneFuncion,
+  topeConMarcaDeAgua,
 } from './access';
 
 /** Sesión de una API anterior a ADR-0016: sin permisos ni plan. */
@@ -52,6 +53,19 @@ describe('acceso según rol y membresía', () => {
     expect(cupoDe({ ...TEST_USER, retainedStatementsPerUser: 20 })).toBe(20);
     expect(paginasAlMes(BASIC_USER)).toBe(10);
     expect(cupoDe(null)).toBe(0);
+  });
+
+  it('la marca de agua es solo del Gratuito vigente, con el tope técnico si es menor (ADR-0023)', () => {
+    const gratuito = FREE_USER.plan as NonNullable<typeof FREE_USER.plan>;
+    expect(topeConMarcaDeAgua(FREE_USER)).toBe(5);
+    expect(
+      topeConMarcaDeAgua({ ...FREE_USER, plan: { ...gratuito, maxPagesPerDocument: 2 } }),
+    ).toBe(2);
+    expect(topeConMarcaDeAgua({ ...FREE_USER, plan: { ...gratuito, expired: true } })).toBeNull();
+    // Otro plan, o una API que todavía no informa el tope: no hay marca que anunciar.
+    expect(topeConMarcaDeAgua({ ...BASIC_USER, freeWatermarkMaxPages: 5 })).toBeNull();
+    expect(topeConMarcaDeAgua({ ...FREE_USER, freeWatermarkMaxPages: undefined })).toBeNull();
+    expect(topeConMarcaDeAgua(null)).toBeNull();
   });
 
   it('resume un plan en una línea, solo por páginas (ADR-0018)', () => {

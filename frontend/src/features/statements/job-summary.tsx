@@ -1,5 +1,6 @@
 import { Download, FileStack, Layers, ListChecks, Loader2, TriangleAlert } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 
 import excelIcon from '@/assets/files/excel.svg';
 import { ArtifactList } from '@/components/shared/artifact-list';
@@ -149,6 +150,25 @@ export function JobSummary({ job }: { job: Job }): ReactNode {
           </Alert>
         ) : null}
 
+        {job.watermarked === true ? (
+          <Alert
+            variant="warning"
+            title="Este Excel tiene marca de agua y no trae CSV"
+            className="mt-1"
+          >
+            El PDF pasaba tus páginas gratis: se convirtió igual, sin descontar páginas, pero con la
+            marca de agua de ATLAS y sin CSV. Con páginas compradas, el mismo PDF sale limpio:{' '}
+            <Link to="/saldo" className="font-medium underline">
+              compra más páginas
+            </Link>{' '}
+            o mira{' '}
+            <Link to="/productos" className="font-medium underline">
+              Planes y precios
+            </Link>{' '}
+            y vuelve a subirlo.
+          </Alert>
+        ) : null}
+
         {job.reused ? (
           <p className="-mt-1 text-sm text-muted-foreground">
             Este documento ya se había procesado con las mismas opciones; se reutilizó el resultado
@@ -218,7 +238,9 @@ export function JobSummary({ job }: { job: Job }): ReactNode {
           ) : (
             <p className="text-sm text-muted-foreground">
               {primaryArtifact
-                ? 'El Excel consolidado se descarga arriba. Este trabajo no publicó archivos adicionales.'
+                ? job.watermarked === true
+                  ? 'El Excel con marca de agua se descarga arriba. Con marca de agua no se publican CSV.'
+                  : 'El Excel consolidado se descarga arriba. Este trabajo no publicó archivos adicionales.'
                 : 'Este trabajo no publicó archivos. Revisa las invariantes para saber por qué.'}
             </p>
           )}

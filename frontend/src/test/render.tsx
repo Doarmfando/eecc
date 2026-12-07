@@ -58,6 +58,24 @@ export const BASIC_USER: SessionUser = {
   },
 };
 
+/**
+ * Una persona con el plan Gratuito: 3 páginas de prueba, una sola vez, y lo que
+ * pase de ahí con marca de agua hasta 5 páginas (ADR-0023).
+ */
+export const FREE_USER: SessionUser = {
+  ...BASIC_USER,
+  plan: {
+    code: 'GRATUITO',
+    name: 'Gratuito',
+    maxPagesPerDocument: 1000,
+    monthlyPageQuota: 3,
+    trialOneTime: true,
+    trialAvailable: false,
+    features: [],
+  },
+  freeWatermarkMaxPages: 5,
+};
+
 /** Envuelve con los mismos proveedores que la aplicación real. */
 export function renderWithProviders(
   ui: ReactElement,

@@ -5,10 +5,16 @@ import { Link } from 'react-router-dom';
 
 import { useSession } from '@/app/use-session';
 import { Alert } from '@/components/ui/alert';
+import { topeConMarcaDeAgua } from '@/features/access/access';
 import { Progress } from '@/components/ui/progress';
 import type { MonthlyUsage } from '@/lib/api-client';
 import { formatCount } from '@/lib/format';
-import { describirFecha, paginasCompradas, proximoVencimiento } from '@/lib/page-balance';
+import {
+  describirFecha,
+  describirPaginas,
+  paginasCompradas,
+  proximoVencimiento,
+} from '@/lib/page-balance';
 import { countPdfPages } from '@/lib/pdf-pages';
 
 import { useMonthlyUsage } from './queries';
@@ -45,6 +51,23 @@ function SinSaldoSuficiente(): ReactNode {
   );
 }
 
+/** Para un resultado limpio: comprar páginas o mirar los planes. */
+function ParaUnResultadoLimpio(): ReactNode {
+  return (
+    <>
+      Para un resultado limpio,{' '}
+      <Link to="/saldo" className="font-medium underline">
+        compra más páginas
+      </Link>{' '}
+      o mira{' '}
+      <Link to="/productos" className="font-medium underline">
+        Planes y precios
+      </Link>
+      .
+    </>
+  );
+}
+
 /**
  * Cuántas páginas le quedan a la persona, sumando su membresía o su prueba y lo
  * que compró aparte (ADR-0019), y cuántas traería el PDF que acaba de elegir,
@@ -53,6 +76,10 @@ function SinSaldoSuficiente(): ReactNode {
  * El cobro es por páginas, no por documentos guardados: por eso esto solo habla
  * de páginas. El cupo de documentos sigue existiendo por almacenamiento, pero ya
  * no se anuncia aquí.
+ *
+ * En el plan Gratuito (ADR-0023), un archivo que pasa sus páginas gratis no se
+ * rechaza hasta cierto tope: sale con marca de agua y sin CSV, y no descuenta.
+ * Se avisa antes de enviarlo, para que nadie se lleve la sorpresa en el Excel.
  */
 export function PageQuotaNotice({ selectedFile }: { selectedFile: File | null }): ReactNode {
   const { usuario } = useSession();
@@ -98,7 +125,10 @@ export function PageQuotaNotice({ selectedFile }: { selectedFile: File | null })
   }
 
   const disponible = saldo.pagesAvailable ?? 0;
-  if (disponible <= 0) {
+  // Con marca solo si el tope pasa de lo que le queda: si no, nada sale con marca.
+  const tope = topeConMarcaDeAgua(usuario);
+  const conMarca = tope !== null && tope > disponible ? tope : null;
+  if (disponible <= 0 && conMarca === null) {
     const pruebaUsada = plan.trialOneTime && paginasCompradas(saldo) === 0;
     return (
       <Alert
@@ -139,6 +169,27 @@ export function PageQuotaNotice({ selectedFile }: { selectedFile: File | null })
     );
   }
 
+  if (filePages !== null && filePages > disponible && conMarca !== null && filePages <= conMarca) {
+    return (
+      <Alert
+        variant="warning"
+        title="Este archivo saldrá con marca de agua y sin CSV"
+        className="mt-3"
+      >
+        Tiene <strong>{formatCount(filePages)}</strong> páginas y{' '}
+        {disponible > 0 ? (
+          <>
+            te quedan <strong>{formatCount(disponible)}</strong> ({desglose(saldo)})
+          </>
+        ) : (
+          'ya usaste tus páginas gratis'
+        )}
+        . Lo convertimos igual y no se descuentan páginas, pero el Excel llevará la marca de agua de
+        ATLAS y no tendrá CSV. <ParaUnResultadoLimpio />
+      </Alert>
+    );
+  }
+
   if (filePages !== null) {
     const seExcede = filePages > disponible;
     return (
@@ -151,10 +202,22 @@ export function PageQuotaNotice({ selectedFile }: { selectedFile: File | null })
         }
         className="mt-3"
       >
-        Te quedan <strong>{formatCount(disponible)}</strong> páginas ({desglose(saldo)}).{' '}
+        {disponible > 0 ? (
+          <>
+            Te quedan <strong>{formatCount(disponible)}</strong> páginas ({desglose(saldo)}).{' '}
+          </>
+        ) : null}
         {seExcede ? (
           <>
-            Te faltan <strong>{formatCount(filePages - disponible)}</strong>. <SinSaldoSuficiente />
+            {conMarca !== null ? (
+              <>Con marca de agua se convierten archivos de hasta {describirPaginas(conMarca)}. </>
+            ) : null}
+            {disponible > 0 ? (
+              <>
+                Te faltan <strong>{formatCount(filePages - disponible)}</strong>.{' '}
+              </>
+            ) : null}
+            <SinSaldoSuficiente />
           </>
         ) : (
           <>
@@ -166,12 +229,27 @@ export function PageQuotaNotice({ selectedFile }: { selectedFile: File | null })
     );
   }
 
+  if (disponible <= 0 && conMarca !== null) {
+    return (
+      <Alert variant="warning" title="Ya usaste tu prueba gratuita" className="mt-3">
+        Puedes seguir convirtiendo archivos de hasta {describirPaginas(conMarca)} sin que se
+        descuenten, pero saldrán con marca de agua y sin CSV. <ParaUnResultadoLimpio />
+      </Alert>
+    );
+  }
+
   const vencePronto = proximoVencimiento(saldo.lots);
   return (
     <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">
       Te quedan <strong>{formatCount(disponible)}</strong> páginas ({desglose(saldo)}).{' '}
       {vencePronto ? (
         <strong className="font-medium text-warning-foreground">Ojo: {vencePronto}. </strong>
+      ) : null}
+      {conMarca !== null ? (
+        <>
+          Si tu archivo trae más, se convierte igual hasta {describirPaginas(conMarca)}, pero con
+          marca de agua y sin CSV.{' '}
+        </>
       ) : null}
       <Link to="/saldo" className="underline">
         Ver mi saldo

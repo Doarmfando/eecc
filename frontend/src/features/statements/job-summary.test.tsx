@@ -114,6 +114,35 @@ describe('JobSummary', () => {
     expect(screen.getByText(/reutilizó el resultado/)).toBeInTheDocument();
   });
 
+  it('avisa que el Excel tiene marca de agua, que no hay CSV y cómo sacarlo limpio (ADR-0023)', () => {
+    renderWithProviders(<JobSummary job={job({ watermarked: true })} />);
+
+    expect(screen.getByText('Este Excel tiene marca de agua y no trae CSV')).toBeInTheDocument();
+    expect(screen.getByText(/Con páginas compradas, el mismo PDF sale limpio/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'compra más páginas' })).toHaveAttribute(
+      'href',
+      '/saldo',
+    );
+    expect(screen.getByRole('link', { name: 'Planes y precios' })).toHaveAttribute(
+      'href',
+      '/productos',
+    );
+    // Solo se ofrece el Excel: ningún CSV que descargar.
+    expect(screen.getByRole('button', { name: /Descargar Excel/ })).toBeInTheDocument();
+    expect(screen.queryByText(/\.csv/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'El Excel con marca de agua se descarga arriba. Con marca de agua no se publican CSV.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('sin marca de agua no dice nada de ella', () => {
+    renderWithProviders(<JobSummary job={job()} />);
+
+    expect(screen.queryByText(/marca de agua/)).not.toBeInTheDocument();
+  });
+
   it('muestra advertencias aunque el estado sea reconciliado', () => {
     renderWithProviders(<JobSummary job={job({ warningCodes: ['BCP_DATE_UNPARSEABLE'] })} />);
 

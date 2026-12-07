@@ -121,6 +121,27 @@ describe('JobHistory', () => {
     window.localStorage.clear();
   });
 
+  it('un documento con marca de agua lo dice y no se ofrece para el análisis (ADR-0023)', async () => {
+    const conMarca = {
+      ...ITEM,
+      jobId: '55555555-5555-4555-8555-555555555555',
+      status: 'SUCCEEDED',
+      artifactCount: 2,
+      watermarked: true,
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse(200, { items: [ITEM, conMarca], nextCursor: null })),
+    );
+    renderWithProviders(<JobHistory />);
+
+    expect(await screen.findByText('Con marca de agua')).toBeInTheDocument();
+    expect(screen.getAllByText('Con marca de agua')).toHaveLength(1);
+    // Solo el limpio se puede marcar: el de la marca no tiene CSV que consolidar.
+    await screen.findByRole('checkbox');
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+  });
+
   it('no consulta el historial sin sesión', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

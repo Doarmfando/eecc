@@ -186,6 +186,15 @@ function HistoryRow({
           </span>
         </span>
         <StatusBadge status={job.status} />
+        {job.watermarked === true ? (
+          // Sin CSV no entra al análisis: la etiqueta explica por qué no se puede marcar.
+          <span
+            title="Solo Excel, sin CSV: no entra al Centro Financiero ni al Calendario"
+            className="rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-warning-foreground"
+          >
+            Con marca de agua
+          </span>
+        ) : null}
         <span className="flex-1 text-sm whitespace-nowrap">{formatProcessedAt(job.createdAt)}</span>
         <span className="text-xs text-muted-foreground">
           {formatCount(job.movementCount)} movimientos · {formatCount(job.artifactCount)} archivos
@@ -193,7 +202,8 @@ function HistoryRow({
         </span>
       </Link>
       {/* Fuera del enlace: marcar no debe abrir el documento. Uno sin archivos
-          publicados no tiene movimientos que analizar, así que no se ofrece. */}
+          publicados, o con marca de agua (sin CSV), no tiene movimientos que
+          analizar, así que no se ofrece. */}
       <span className="flex w-10 shrink-0 justify-center">
         {consolidable ? (
           <label

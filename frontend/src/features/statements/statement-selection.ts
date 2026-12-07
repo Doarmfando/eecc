@@ -22,10 +22,15 @@ const EMPTY: readonly string[] = [];
 
 /**
  * Un documento solo se puede consolidar si dejó archivos publicados: de ahí
- * salen sus movimientos. Uno fallido, o todavía en proceso, no tiene nada.
+ * salen sus movimientos. Uno fallido, o todavía en proceso, no tiene nada. Uno
+ * con marca de agua (ADR-0023) tampoco: no publica CSV, que es de donde se leen.
  */
 export function isConsolidable(job: JobListItem): boolean {
-  return (job.status === 'SUCCEEDED' || job.status === 'NEEDS_REVIEW') && job.artifactCount > 0;
+  return (
+    (job.status === 'SUCCEEDED' || job.status === 'NEEDS_REVIEW') &&
+    job.artifactCount > 0 &&
+    job.watermarked !== true
+  );
 }
 
 function storageKey(userId: string): string {

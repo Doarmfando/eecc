@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { SessionUser } from '@/lib/session-client';
-import { BASIC_USER, TEST_USER, renderWithProviders } from '@/test/render';
+import { BASIC_USER, FREE_USER, TEST_USER, renderWithProviders } from '@/test/render';
 
 // Contar páginas de verdad exige un PDF bien formado; aquí interesa la lógica
 // del aviso, no la de pdf.js, así que se controla el resultado directamente.
@@ -60,6 +60,28 @@ function stubSaldo(periodo: number, compradas = 0): void {
       }),
     ),
   );
+}
+
+/** Plan Gratuito: su prueba de 3 páginas con `libres` sin usar, y nada comprado. */
+function stubPrueba(libres: number): void {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      jsonResponse(200, {
+        pagesUsed: 3 - libres,
+        monthlyPageQuota: 3,
+        unlimited: false,
+        membershipExpired: false,
+        pagesAvailable: libres,
+        period: null,
+        lots: [lote('TRIAL', 3, libres, { expiresAt: null })],
+      }),
+    ),
+  );
+}
+
+function pdf(): File {
+  return new File(['contenido'], 'estado.pdf', { type: 'application/pdf' });
 }
 
 afterEach(() => {
@@ -212,6 +234,101 @@ describe('PageQuotaNotice', () => {
 
     expect(await screen.findByText('Ya usaste tu prueba gratuita')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'compra más páginas' })).toBeInTheDocument();
+  });
+
+  describe('Gratuito con marca de agua (ADR-0023)', () => {
+    it('con la prueba gastada no rechaza: avisa que saldrá con marca y sin CSV', async () => {
+      stubPrueba(0);
+      const { container } = renderWithProviders(<PageQuotaNotice selectedFile={null} />, {
+        usuario: FREE_USER,
+      });
+
+      expect(await screen.findByText('Ya usaste tu prueba gratuita')).toBeInTheDocument();
+      expect(container.textContent).toMatch(
+        /Puedes seguir convirtiendo archivos de hasta 5 páginas sin que se descuenten, pero saldrán con marca de agua y sin CSV\./,
+      );
+      // Es un aviso, no un error: el archivo se puede enviar.
+      expect(container.querySelector('.text-destructive')).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'compra más páginas' })).toHaveAttribute(
+        'href',
+        '/saldo',
+      );
+      expect(screen.getByRole('link', { name: 'Planes y precios' })).toHaveAttribute(
+        'href',
+        '/productos',
+      );
+    });
+
+    it('un archivo que pasa sus páginas gratis, hasta el tope, saldrá con marca', async () => {
+      stubPrueba(3);
+      countPdfPages.mockResolvedValue(4);
+      const { container } = renderWithProviders(<PageQuotaNotice selectedFile={pdf()} />, {
+        usuario: FREE_USER,
+      });
+
+      expect(
+        await screen.findByText('Este archivo saldrá con marca de agua y sin CSV'),
+      ).toBeInTheDocument();
+      expect(container.textContent).toMatch(
+        /Tiene 4 páginas y te quedan 3 \(3 de tu prueba gratuita\)\. Lo convertimos igual y no se descuentan páginas/,
+      );
+      expect(container.querySelector('.text-destructive')).not.toBeInTheDocument();
+    });
+
+    it('sin páginas gratis, cualquier archivo hasta el tope saldrá con marca', async () => {
+      stubPrueba(0);
+      countPdfPages.mockResolvedValue(2);
+      const { container } = renderWithProviders(<PageQuotaNotice selectedFile={pdf()} />, {
+        usuario: FREE_USER,
+      });
+
+      expect(
+        await screen.findByText('Este archivo saldrá con marca de agua y sin CSV'),
+      ).toBeInTheDocument();
+      expect(container.textContent).toMatch(/Tiene 2 páginas y ya usaste tus páginas gratis\./);
+    });
+
+    it('un archivo que entra en sus páginas gratis sale limpio y las descuenta', async () => {
+      stubPrueba(3);
+      countPdfPages.mockResolvedValue(2);
+      const { container } = renderWithProviders(<PageQuotaNotice selectedFile={pdf()} />, {
+        usuario: FREE_USER,
+      });
+
+      expect(await screen.findByText('Este archivo tiene 2 páginas')).toBeInTheDocument();
+      expect(container.textContent).toMatch(/Después de convertirlo te quedarían 1/);
+      expect(container.textContent).not.toMatch(/marca de agua y sin CSV/);
+    });
+
+    it('un archivo que pasa también el tope se rechaza, y dice hasta cuánto llega la marca', async () => {
+      stubPrueba(0);
+      countPdfPages.mockResolvedValue(8);
+      const { container } = renderWithProviders(<PageQuotaNotice selectedFile={pdf()} />, {
+        usuario: FREE_USER,
+      });
+
+      expect(
+        await screen.findByText('No te alcanzan las páginas: el archivo tiene 8'),
+      ).toBeInTheDocument();
+      expect(container.textContent).toMatch(
+        /Con marca de agua se convierten archivos de hasta 5 páginas\./,
+      );
+      expect(container.textContent).not.toMatch(/Te quedan 0/);
+      expect(container.querySelector('.text-destructive')).toBeInTheDocument();
+    });
+
+    it('antes de elegir el archivo, ya avisa qué pasa si trae más páginas', async () => {
+      stubPrueba(3);
+      const { container } = renderWithProviders(<PageQuotaNotice selectedFile={null} />, {
+        usuario: FREE_USER,
+      });
+
+      await waitFor(() => {
+        expect(container.textContent).toMatch(
+          /Si tu archivo trae más, se convierte igual hasta 5 páginas, pero con marca de agua y sin CSV\./,
+        );
+      });
+    });
   });
 
   it('sin páginas en el periodo, dice cuándo recibe nuevas', async () => {

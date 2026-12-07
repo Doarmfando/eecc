@@ -59,6 +59,12 @@ export interface SessionUser {
   plan?: SessionPlan;
   /** Documentos que conserva antes de reemplazar uno: el cupo de su membresía. */
   retainedStatementsPerUser: number;
+  /**
+   * Plan Gratuito (ADR-0023): páginas que convierte con marca de agua y sin CSV
+   * cuando el archivo pasa sus páginas gratis. Ausente con una API anterior: no
+   * se anuncia la marca.
+   */
+  freeWatermarkMaxPages?: number;
   /** Teléfono de soporte para los avisos de error. */
   supportPhone?: string | null;
   /** Dominios de correo admitidos en las altas. Vacío: cualquiera. */

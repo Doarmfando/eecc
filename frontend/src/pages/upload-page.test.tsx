@@ -327,6 +327,48 @@ describe('UploadPage', () => {
     expect(screen.getByRole('button', { name: /Descargar/ })).toBeInTheDocument();
   });
 
+  it('un resultado con marca de agua lo dice al convertir y en el detalle (ADR-0023)', async () => {
+    const conMarca = {
+      ...JOB,
+      status: 'SUCCEEDED',
+      warningCodes: [],
+      checks: [],
+      watermarked: true,
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+        if ((init?.method ?? 'GET') !== 'GET') {
+          return Promise.resolve(jsonResponse(201, conMarca));
+        }
+        if (url.includes('/v1/auth/me')) {
+          return Promise.resolve(jsonResponse(200, SESION));
+        }
+        const isHistory = /\/v1\/jobs(\?|$)/.test(url);
+        return Promise.resolve(
+          isHistory ? jsonResponse(200, EMPTY_HISTORY) : jsonResponse(200, conMarca),
+        );
+      }),
+    );
+    renderApp();
+    await esperarSesion();
+
+    const user = userEvent.setup();
+    await user.upload(screen.getByLabelText('Estado de cuenta en PDF'), pdfFile());
+    await user.click(screen.getByRole('button', { name: /Procesar estado de cuenta/ }));
+
+    expect(await screen.findByText('estado.pdf convertido con marca de agua')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'El Excel lleva la marca de agua de ATLAS y no tiene CSV; no se descontaron páginas. Con páginas compradas sale limpio.',
+      ),
+    ).toBeInTheDocument();
+    await screen.findByRole('link', { name: /Volver a cargar otro documento/ });
+    expect(
+      await screen.findByText('Este Excel tiene marca de agua y no trae CSV'),
+    ).toBeInTheDocument();
+  });
+
   it('muestra progreso mientras el servidor procesa', async () => {
     let resolveResponse: (value: Response) => void = () => undefined;
     vi.stubGlobal(
