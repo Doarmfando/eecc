@@ -104,7 +104,7 @@ Las personas también pueden crear su cuenta Gratuita solas, con un código que 
    - El remitente de prueba que propone Resend (`onboarding@resend.dev`) **no sirve en producción**: solo entrega al dueño de la cuenta de Resend. La API lo trata como si faltara y el registro sigue cerrado hasta poner un remitente del dominio verificado.
 3. Opcionales: `SIGNUP_ENABLED=false` cierra el registro al instante (ante un abuso, por ejemplo) y `SIGNUP_ORGANIZATION_ID` fija la organización de las cuentas nuevas (vacía: la activa más antigua).
 
-Estado al 2026-12-10: dominio `atlasgo.pro` agregado en Resend (región São Paulo) con sus registros en el DNS de Railway, y `EMAIL_FROM=ATLAS <no-responder@atlasgo.pro>` definido en `eecc-api`. Una clave de Resend pegada por error como contenido del TXT `resend._domainkey` quedó publicada unos minutos: se revocó y se corrigió el registro. **El valor DKIM empieza por `p=`; una clave de API empieza por `re_` y nunca va en el DNS.**
+Estado al 2026-12-10: dominio `atlasgo.pro` agregado en Resend (región São Paulo) con sus registros en el DNS de Railway, y `EMAIL_FROM=ATLAS <no-responder@atlasgo.pro>` y `RESEND_API_KEY` definidos en `eecc-api`: registro abierto. Una clave de Resend pegada por error como contenido del TXT `resend._domainkey` quedó publicada unos minutos: se revocó y se corrigió el registro. **El valor DKIM empieza por `p=`; una clave de API empieza por `re_` y nunca va en el DNS.**
 
 `GET /v1/auth/signup` dice si quedó abierto (`enabled`). La migración `20261210120000_registro_abierto` crea la tabla `signup_requests` al arrancar.
 

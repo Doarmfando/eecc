@@ -705,9 +705,9 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
     `_dmarc`) puestos en el DNS de Railway; comprobados desde fuera. La primera clave quedó publicada por
     error en el TXT del DKIM: se revocó (comprobado: Resend la rechaza) y se corrigió el registro.
   - [x] `EMAIL_FROM=ATLAS <no-responder@atlasgo.pro>` en `eecc-api`.
-  - [ ] `RESEND_API_KEY` (clave nueva) en `eecc-api`: todavía no está en Railway (ni en servicios, ni
-    compartida, ni como cambio pendiente). Sin ella el registro sigue cerrado.
-  - [ ] Correo de prueba desde `no-responder@atlasgo.pro` cuando esté la clave.
+  - [x] `RESEND_API_KEY` (clave nueva, recibida el 2026-12-10) en `eecc-api`, por la entrada estándar del CLI.
+  - [x] Correo real del código enviado desde `no-responder@atlasgo.pro` con esa clave: Resend lo aceptó, así
+    que el dominio está verificado.
 - [x] Sin página `/registro` (pedido del 2026-12-10): `/?acceso=entrar` o `/?acceso=registro` abre la portada con el
   modal levantado y se quita de la dirección; `/registro` redirige ahí para no romper enlaces. `/entrar` sigue
   como página para rutas privadas sin sesión y sesiones cerradas con aviso.

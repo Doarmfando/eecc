@@ -46,9 +46,11 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
   `app.atlasgo.pro`. Dominio `atlasgo.pro` en Resend con sus registros en el DNS de Railway y
   `EMAIL_FROM=ATLAS <no-responder@atlasgo.pro>`. Una primera clave de Resend quedó publicada por error en el
   TXT del DKIM: se revocó y se corrigió el registro.
-- Pendiente: `RESEND_API_KEY` (clave nueva) en `eecc-api`; hasta entonces el registro sigue cerrado en
-  producción. Cambiar el botón de WhatsApp de la
-  landing por «Crear cuenta gratis». Más adelante: recuperar la contraseña por correo y limpiar solicitudes viejas.
+- `RESEND_API_KEY` (clave nueva) en `eecc-api`; el correo del código sale desde `no-responder@atlasgo.pro`.
+- Sin página `/registro`: `/?acceso=entrar` o `/?acceso=registro` abre la portada con el modal levantado, y el
+  «Iniciar sesión» de la landing lleva ahí (`app.atlasgo.pro/?acceso=entrar`).
+- Pendiente: el botón de WhatsApp de la landing («Solicitar una cuenta») sigue; se puede cambiar por «Crear
+  cuenta gratis». Más adelante: recuperar la contraseña por correo y limpiar solicitudes viejas.
 
 ## 2026-12-07 — El Gratuito convierte con marca de agua cuando pasa sus páginas gratis
 
