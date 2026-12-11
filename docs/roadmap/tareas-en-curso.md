@@ -161,6 +161,9 @@ páginas por S/ 29.90/59.90/89.90, 90 días, pago único)
   cargar un estado de cuenta, pero cuando lo intente le pedirá registrarse o iniciar sesión» → §26.
 - «Crea un login; creo que para este caso deberías rediseñarlo y analizar si será modal, porque será encima de
   una acción que lo interrumpe» → §26, modal de acceso.
+- «`/registro` ya no existiría: me mandaría de frente a `app.atlasgo.pro/`; al darle «Iniciar sesión» en el inicio
+  [de la landing] te manda al inicio de la app con el modal levantado para iniciar o registrarse» → §26.
+- «Haz que se cree [la cuenta], por algo usamos Resend» → §26: falta la clave nueva en `eecc-api`.
 
 ## Forma de trabajo
 
@@ -705,6 +708,9 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
   - [ ] `RESEND_API_KEY` (clave nueva) en `eecc-api`: todavía no está en Railway (ni en servicios, ni
     compartida, ni como cambio pendiente). Sin ella el registro sigue cerrado.
   - [ ] Correo de prueba desde `no-responder@atlasgo.pro` cuando esté la clave.
-- [ ] Landing: cambiar «Solicitar acceso por WhatsApp» por «Crear cuenta gratis» (`/registro`). Es otro repositorio.
+- [x] Sin página `/registro` (pedido del 2026-12-10): `/?acceso=entrar` o `/?acceso=registro` abre la portada con el
+  modal levantado y se quita de la dirección; `/registro` redirige ahí para no romper enlaces. `/entrar` sigue
+  como página para rutas privadas sin sesión y sesiones cerradas con aviso.
+- [ ] Landing (`landing-atlas`): «Iniciar sesión» lleva a `https://app.atlasgo.pro/?acceso=entrar`.
 - [?] Al entrar desde el modal, la conversión no se reanuda sola: el archivo queda elegido y se pulsa «Procesar»
   tras ver el aviso de páginas. ¿Se prefiere que siga sola?

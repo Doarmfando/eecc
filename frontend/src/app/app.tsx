@@ -10,8 +10,16 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
-import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  Link,
+  NavLink,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useSearchParams,
+} from 'react-router-dom';
 
 import excelIcon from '@/assets/files/excel.svg';
 import pdfIcon from '@/assets/files/pdf.svg';
@@ -449,16 +457,46 @@ function Protegida({
   );
 }
 
+/**
+ * `/?acceso=entrar` o `/?acceso=registro`: el enlace de la landing. Sin sesión abre
+ * el modal de acceso sobre la portada; con sesión no hace falta. En los dos casos
+ * se quita de la dirección, para que recargar no lo vuelva a abrir.
+ */
+function AccesoDesdeEnlace(): null {
+  const { estado } = useSession();
+  const { abrirAcceso } = useAccessDialog();
+  const [parametros, setParametros] = useSearchParams();
+  const pedido = parametros.get('acceso');
+
+  useEffect(() => {
+    if (pedido === null || estado === 'cargando') return;
+    if (estado === 'anonimo' && (pedido === 'entrar' || pedido === 'registro')) {
+      abrirAcceso({ modo: pedido });
+    }
+    setParametros(
+      (actuales) => {
+        actuales.delete('acceso');
+        return actuales;
+      },
+      { replace: true },
+    );
+  }, [pedido, estado, abrirAcceso, setParametros]);
+
+  return null;
+}
+
 /** El login queda fuera del armazón: sin sesión no hay navegación que mostrar. */
 function Contenido(): ReactNode {
   return (
     <Routes>
       <Route path="/entrar" element={<LoginPage />} />
-      <Route path="/registro" element={<LoginPage modoInicial="registro" />} />
+      {/* Ya no es una página: el registro es el modal sobre la portada. */}
+      <Route path="/registro" element={<Navigate to="/?acceso=registro" replace />} />
       <Route
         path="/"
         element={
           <Protegida abierta>
+            <AccesoDesdeEnlace />
             <UploadPage />
           </Protegida>
         }

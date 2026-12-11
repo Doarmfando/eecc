@@ -7,15 +7,15 @@ import { AccesoACuenta, type ModoDeAcceso } from '@/features/auth/account-access
 import './login-page.css';
 
 /**
- * Entrar o crear la cuenta en página propia: a dónde lleva un enlace directo
- * (`/entrar`, `/registro`) o una ruta con sesión a la que se llegó sin ella. Los
- * formularios son los mismos que los del modal de acceso (ADR-0024).
+ * Entrar en página propia: a dónde lleva una ruta con sesión a la que se llegó sin
+ * ella, o una sesión que se cerró con un motivo. Los formularios son los mismos que
+ * los del modal de acceso (ADR-0024), que es la entrada normal desde la portada.
  */
-export function LoginPage({ modoInicial = 'entrar' }: { modoInicial?: ModoDeAcceso }): ReactNode {
+export function LoginPage(): ReactNode {
   const { estado, aviso } = useSession();
   const navigate = useNavigate();
   const location = useLocation();
-  const [modo, setModo] = useState<ModoDeAcceso>(modoInicial);
+  const [modo, setModo] = useState<ModoDeAcceso>('entrar');
 
   if (estado === 'autenticado') {
     return <Navigate to="/" replace />;

@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -39,12 +40,13 @@ describe('LoginPage', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  it('en /registro abre en «Crear cuenta», con las páginas gratis del catálogo', async () => {
+  it('la pestaña «Crear cuenta» muestra el registro, con las páginas gratis del catálogo', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(jsonResponse(200, { enabled: true, freePages: 3 })),
     );
-    renderWithProviders(<LoginPage modoInicial="registro" />, { usuario: null });
+    renderWithProviders(<LoginPage />, { usuario: null });
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Crear cuenta' }));
 
     expect(screen.getByRole('heading', { name: 'Crea tu cuenta' })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Enviar código' })).toBeInTheDocument();
@@ -64,7 +66,8 @@ describe('LoginPage', () => {
           ),
         ),
     );
-    renderWithProviders(<LoginPage modoInicial="registro" />, { usuario: null });
+    renderWithProviders(<LoginPage />, { usuario: null });
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Crear cuenta' }));
 
     expect(await screen.findByText('El registro todavía no está abierto')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Enviar código' })).not.toBeInTheDocument();

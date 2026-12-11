@@ -1,7 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from '@/app/app';
@@ -43,10 +44,17 @@ function jsonResponse(status: number, body: unknown): Response {
   });
 }
 
-function renderApp(client: QueryClient = createQueryClient()): void {
+/** Dónde quedó la dirección: para ver que un parámetro se consumió. */
+function Ubicacion(): ReactNode {
+  const { pathname, search } = useLocation();
+  return <output data-testid="ubicacion">{pathname + search}</output>;
+}
+
+function renderApp(client: QueryClient = createQueryClient(), ruta = '/'): void {
   render(
-    <MemoryRouter initialEntries={['/']}>
+    <MemoryRouter initialEntries={[ruta]}>
       <App queryClient={client} />
+      <Ubicacion />
     </MemoryRouter>,
   );
 }
@@ -207,6 +215,43 @@ describe('UploadPage', () => {
     expect(
       await screen.findByRole('button', { name: 'Cuenta de Persona de prueba' }),
     ).toBeInTheDocument();
+  });
+
+  it('el enlace de la landing (/?acceso=entrar) abre la portada con el modal levantado', async () => {
+    vi.stubGlobal('fetch', fetchSinSesion());
+    renderApp(createQueryClient(), '/?acceso=entrar');
+
+    expect(await screen.findByRole('dialog', { name: 'Inicia sesión' })).toBeInTheDocument();
+    // Detrás, la portada; y recargar no vuelve a abrir el modal.
+    expect(screen.getByLabelText('Estado de cuenta en PDF')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/$/);
+    });
+  });
+
+  it('/registro ya no es una página: abre la portada con el modal en «Crear cuenta»', async () => {
+    vi.stubGlobal('fetch', fetchSinSesion());
+    renderApp(createQueryClient(), '/registro');
+
+    const modal = await screen.findByRole('dialog', { name: 'Crea tu cuenta' });
+    expect(await within(modal).findByRole('button', { name: 'Enviar código' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/$/);
+    });
+  });
+
+  it('con sesión, el enlace de la landing no abre el modal', async () => {
+    vi.stubGlobal(
+      'fetch',
+      routedFetch(() => jsonResponse(201, JOB)),
+    );
+    renderApp(createQueryClient(), '/?acceso=entrar');
+    await esperarSesion();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/$/);
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('al convertir sin sesión pide la cuenta y el archivo no sale del navegador', async () => {
