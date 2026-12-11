@@ -10,16 +10,8 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
-import {
-  Link,
-  NavLink,
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-  useSearchParams,
-} from 'react-router-dom';
+import { useState, type ReactNode } from 'react';
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import excelIcon from '@/assets/files/excel.svg';
 import pdfIcon from '@/assets/files/pdf.svg';
@@ -30,6 +22,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FEATURE, type FeatureCode } from '@/features/access/access';
 import { FuncionNoIncluida, PlanBadge } from '@/features/access/plan-gate';
+import { AccesoAutomatico } from '@/features/auth/acceso-automatico';
 import { AccessDialogProvider } from '@/features/auth/access-dialog';
 import { useAccessDialog } from '@/features/auth/access-dialog-context';
 import { AccountMenu } from '@/features/auth/account-menu';
@@ -41,7 +34,6 @@ import { FinancialCalendarPage } from '@/pages/financial-calendar-page';
 import { FinancialCenterPage } from '@/pages/financial-center-page';
 import { HistoryPage } from '@/pages/history-page';
 import { JobPage } from '@/pages/job-page';
-import { LoginPage } from '@/pages/login-page';
 import { MemberDetailPage } from '@/pages/member-detail-page';
 import { MembersPage } from '@/pages/members-page';
 import { PlansPage } from '@/pages/plans-page';
@@ -394,8 +386,8 @@ function RutaProtegida({
     return children;
   }
   if (estado === 'anonimo') {
-    // Se recuerda a dónde iba para volver ahí después de entrar.
-    return <Navigate to="/entrar" replace state={{ desde: location.pathname }} />;
+    // A la portada con el modal para entrar; al entrar, vuelve a donde iba.
+    return <Navigate to="/?acceso=entrar" replace state={{ desde: location.pathname }} />;
   }
   if (soloAdmin && !puedeAdministrar) {
     return (
@@ -457,46 +449,18 @@ function Protegida({
   );
 }
 
-/**
- * `/?acceso=entrar` o `/?acceso=registro`: el enlace de la landing. Sin sesión abre
- * el modal de acceso sobre la portada; con sesión no hace falta. En los dos casos
- * se quita de la dirección, para que recargar no lo vuelva a abrir.
- */
-function AccesoDesdeEnlace(): null {
-  const { estado } = useSession();
-  const { abrirAcceso } = useAccessDialog();
-  const [parametros, setParametros] = useSearchParams();
-  const pedido = parametros.get('acceso');
-
-  useEffect(() => {
-    if (pedido === null || estado === 'cargando') return;
-    if (estado === 'anonimo' && (pedido === 'entrar' || pedido === 'registro')) {
-      abrirAcceso({ modo: pedido });
-    }
-    setParametros(
-      (actuales) => {
-        actuales.delete('acceso');
-        return actuales;
-      },
-      { replace: true },
-    );
-  }, [pedido, estado, abrirAcceso, setParametros]);
-
-  return null;
-}
-
-/** El login queda fuera del armazón: sin sesión no hay navegación que mostrar. */
 function Contenido(): ReactNode {
   return (
     <Routes>
-      <Route path="/entrar" element={<LoginPage />} />
-      {/* Ya no es una página: el registro es el modal sobre la portada. */}
+      {/* Ya no son páginas: se entra o se crea la cuenta en el modal, sobre la portada.
+          Quedan como direcciones para no romper enlaces viejos. */}
+      <Route path="/entrar" element={<Navigate to="/?acceso=entrar" replace />} />
       <Route path="/registro" element={<Navigate to="/?acceso=registro" replace />} />
       <Route
         path="/"
         element={
           <Protegida abierta>
-            <AccesoDesdeEnlace />
+            <AccesoAutomatico />
             <UploadPage />
           </Protegida>
         }

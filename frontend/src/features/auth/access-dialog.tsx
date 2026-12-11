@@ -152,6 +152,14 @@ export function AccessDialogProvider({ children }: { children: ReactNode }): Rea
                   : 'Entra con tu correo y tu contraseña.'}
               </DialogDescription>
             </div>
+            {peticion.aviso ? (
+              <p
+                role="status"
+                className="rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-sm text-foreground"
+              >
+                {peticion.aviso}
+              </p>
+            ) : null}
             <AccesoACuenta
               modo={modo}
               onModo={setModo}

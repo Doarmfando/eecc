@@ -11,7 +11,7 @@ export interface SessionValue {
   usuario: SessionUser | null;
   /** Guarda la sesión recién iniciada sin volver a pedirla al servidor. */
   establecer: (usuario: SessionUser) => void;
-  /** Cierra la sesión; `aviso` se muestra después en la pantalla de entrada. */
+  /** Cierra la sesión; `aviso` se muestra después en el modal de acceso. */
   cerrar: (aviso?: string) => Promise<void>;
   /** Motivo del último cierre de sesión, si lo hubo. Se borra al volver a entrar. */
   aviso: string | null;

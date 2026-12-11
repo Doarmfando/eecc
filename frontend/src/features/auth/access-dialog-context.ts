@@ -8,6 +8,8 @@ export interface AbrirAcceso {
   modo?: ModoDeAcceso;
   /** Nombre del archivo que la persona intentaba convertir: sigue esperando. */
   archivo?: string;
+  /** Por qué se cerró la sesión (p. ej. tras cambiar la contraseña): se muestra arriba. */
+  aviso?: string;
   onAutenticado?: (usuario: SessionUser, modo: ModoDeAcceso) => void;
 }
 

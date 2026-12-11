@@ -79,15 +79,17 @@ dominio verificado en Resend, p. ej. `ATLAS <no-responder@atlasgo.pro>`).
 
 - `/` se ve sin sesión: la vista de carga, con la barra lateral reducida a «Nuevo documento» y una invitación a
   crear la cuenta; la cabecera ofrece «Iniciar sesión» y «Crear cuenta». Las demás rutas siguen exigiendo
-  sesión y llevan a `/entrar`.
+  sesión: sin ella llevan a la portada con el modal de entrar y, al entrar, vuelven a la ruta pedida.
 - Al pulsar «Procesar estado de cuenta» sin sesión, el archivo **no se envía**: se abre el modal con el nombre
   del archivo, pestañas «Crear cuenta» e «Iniciar sesión» y, en registro, los dos pasos (datos y código).
 - Es un modal y no una página porque interrumpe una acción: la pantalla de debajo no se desmonta, así que al
   entrar siguen el archivo, el banco y la contraseña del PDF. **No se reanuda solo**: se cierra el modal, un
   aviso dice que el archivo sigue cargado y la persona pulsa «Procesar» después de ver el aviso de páginas
   (con 3 páginas gratis, un PDF más largo saldría con marca de agua y eso se avisa antes de subir).
-- `/entrar` y `/registro` usan los mismos formularios (`AccesoACuenta`) dentro del diseño de la página de
-  entrada.
+- **No hay página de entrada** (decisión del usuario, 2026-12-10): todo pasa por el modal. `/?acceso=entrar` y
+  `/?acceso=registro` abren la portada con el modal levantado (es el enlace de la landing); `/entrar` y
+  `/registro` solo redirigen ahí, para no romper enlaces viejos. Una sesión cerrada con motivo (p. ej. tras
+  cambiar la contraseña) abre el modal con el aviso (`AccesoAutomatico`).
 
 ## Consecuencias
 

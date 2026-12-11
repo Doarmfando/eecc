@@ -47,8 +47,10 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
   `EMAIL_FROM=ATLAS <no-responder@atlasgo.pro>`. Una primera clave de Resend quedó publicada por error en el
   TXT del DKIM: se revocó y se corrigió el registro.
 - `RESEND_API_KEY` (clave nueva) en `eecc-api`; el correo del código sale desde `no-responder@atlasgo.pro`.
-- Sin página `/registro`: `/?acceso=entrar` o `/?acceso=registro` abre la portada con el modal levantado, y el
-  «Iniciar sesión» de la landing lleva ahí (`app.atlasgo.pro/?acceso=entrar`).
+- Sin páginas de entrada: se borró la de `/entrar` (con su CSS e imágenes) y `/registro`. `/?acceso=entrar` o
+  `/?acceso=registro` abre la portada con el modal levantado; `/entrar` y `/registro` redirigen ahí. Las rutas
+  privadas sin sesión abren el modal y vuelven a la ruta al entrar; el aviso de sesión cerrada sale en el modal.
+  El «Iniciar sesión» de la landing lleva a `app.atlasgo.pro/?acceso=entrar`.
 - Pendiente: el botón de WhatsApp de la landing («Solicitar una cuenta») sigue; se puede cambiar por «Crear
   cuenta gratis». Más adelante: recuperar la contraseña por correo y limpiar solicitudes viejas.
 

@@ -240,6 +240,38 @@ describe('UploadPage', () => {
     });
   });
 
+  it('/entrar ya no es una página: abre la app con el modal de iniciar sesión', async () => {
+    vi.stubGlobal('fetch', fetchSinSesion());
+    renderApp(createQueryClient(), '/entrar');
+
+    expect(await screen.findByRole('dialog', { name: 'Inicia sesión' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Estado de cuenta en PDF')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/$/);
+    });
+  });
+
+  it('una página privada sin sesión pide entrar en el modal y, al entrar, vuelve a ella', async () => {
+    const fetchMock = fetchSinSesion();
+    const base = fetchMock.getMockImplementation() as (url: string, init?: RequestInit) => unknown;
+    fetchMock.mockImplementation((url: string, init?: RequestInit) =>
+      url.includes('/v1/auth/login') ? Promise.resolve(jsonResponse(200, SESION)) : base(url, init),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderApp(createQueryClient(), '/historial');
+
+    const modal = await screen.findByRole('dialog', { name: 'Inicia sesión' });
+    await user.type(within(modal).getByLabelText('Correo'), 'persona@empresa.pe');
+    await user.type(within(modal).getByLabelText('Contraseña'), 'clave');
+    await user.click(within(modal).getByRole('button', { name: 'Iniciar sesión' }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/historial$/);
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('con sesión, el enlace de la landing no abre el modal', async () => {
     vi.stubGlobal(
       'fetch',

@@ -163,7 +163,9 @@ páginas por S/ 29.90/59.90/89.90, 90 días, pago único)
   una acción que lo interrumpe» → §26, modal de acceso.
 - «`/registro` ya no existiría: me mandaría de frente a `app.atlasgo.pro/`; al darle «Iniciar sesión» en el inicio
   [de la landing] te manda al inicio de la app con el modal levantado para iniciar o registrarse» → §26.
-- «Haz que se cree [la cuenta], por algo usamos Resend» → §26: falta la clave nueva en `eecc-api`.
+- «Haz que se cree [la cuenta], por algo usamos Resend» → §26: clave nueva puesta en `eecc-api`, registro abierto.
+- «Te dije que borres esta vista y ruta, que ya no se usarán» (captura de `/entrar`); «que me mande de frente a la
+  app, con el modal de iniciar sesión abierto» → §26.
 
 ## Forma de trabajo
 
@@ -709,8 +711,11 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
   - [x] Correo real del código enviado desde `no-responder@atlasgo.pro` con esa clave: Resend lo aceptó, así
     que el dominio está verificado.
 - [x] Sin página `/registro` (pedido del 2026-12-10): `/?acceso=entrar` o `/?acceso=registro` abre la portada con el
-  modal levantado y se quita de la dirección; `/registro` redirige ahí para no romper enlaces. `/entrar` sigue
-  como página para rutas privadas sin sesión y sesiones cerradas con aviso.
+  modal levantado y se quita de la dirección; `/registro` redirige ahí para no romper enlaces.
+- [x] Sin página `/entrar` (pedido del 2026-12-10: «borra esta vista y ruta, que me mande de frente a la app con el
+  modal de iniciar sesión abierto»): redirige a `/?acceso=entrar`. Las rutas privadas sin sesión abren el modal
+  sobre la portada y, al entrar, vuelven a la ruta pedida; el aviso de sesión cerrada sale en el modal. Se borraron
+  la página, su CSS y sus imágenes (`public/login-assets`).
 - [ ] Landing (`landing-atlas`): «Iniciar sesión» lleva a `https://app.atlasgo.pro/?acceso=entrar`.
 - [?] Al entrar desde el modal, la conversión no se reanuda sola: el archivo queda elegido y se pulsa «Procesar»
   tras ver el aviso de páginas. ¿Se prefiere que siga sola?
