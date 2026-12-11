@@ -28,9 +28,15 @@ export class MailService {
 
   constructor(private readonly config: ConfigService<AppConfig, true>) {}
 
-  /** Si hay con qué entregar un correo de verdad. */
+  /**
+   * Si hay con qué entregar un correo de verdad. En producción no vale el
+   * remitente de prueba de Resend (`@resend.dev`): solo entrega al dueño de la
+   * cuenta de Resend, así que el registro se anunciaría abierto y fallaría para
+   * todos los demás. Hasta verificar un dominio propio, el registro queda cerrado.
+   */
   isConfigured(): boolean {
-    return this.clave() !== '' && this.remitente() !== '';
+    if (this.clave() === '' || this.remitente() === '') return false;
+    return !(this.esProduccion() && esRemitenteDePrueba(this.remitente()));
   }
 
   /** Si se puede usar: con proveedor, o en local escribiéndolo en la consola. */
@@ -89,6 +95,11 @@ export class MailService {
   private esProduccion(): boolean {
     return this.config.get('NODE_ENV', { infer: true }) === NodeEnvironment.Production;
   }
+}
+
+/** `onboarding@resend.dev` o `ATLAS <onboarding@resend.dev>`. */
+function esRemitenteDePrueba(remitente: string): boolean {
+  return /@resend\.dev>?$/i.test(remitente);
 }
 
 function dominioDe(email: string): string {

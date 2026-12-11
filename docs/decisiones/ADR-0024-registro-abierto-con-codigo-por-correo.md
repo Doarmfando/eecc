@@ -70,6 +70,9 @@ dominio verificado en Resend, p. ej. `ATLAS <no-responder@atlasgo.pro>`).
 
 - **En producción sin esas variables el registro queda apagado** (`enabled: false`): el modal solo ofrece
   iniciar sesión y dice a quién pedir la cuenta.
+- **En producción tampoco vale el remitente de prueba de Resend** (`onboarding@resend.dev`), aunque haya
+  clave: solo entrega al dueño de la cuenta de Resend, y el registro se anunciaría abierto para fallar con
+  todos los demás. Fuera de producción sí se acepta, para probar con el buzón propio.
 - **Fuera de producción sin clave**, el correo se escribe en la consola de la API para poder probarlo en local.
 
 ### Portada sin herramientas y modal de acceso

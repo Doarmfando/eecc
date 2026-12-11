@@ -691,6 +691,12 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
 - [ ] Commit y push a `main` (= despliegue en Railway): pendiente de autorización.
 - [ ] Del responsable: cuenta de Resend con el dominio verificado y `RESEND_API_KEY` y `EMAIL_FROM` en
   `eecc-api`; sin eso el registro queda apagado en producción y el modal solo ofrece iniciar sesión.
+  - [x] Cuenta de Resend creada y clave (*Sending access*) recibida el 2026-12-10. Probada con el correo real del
+    código: llegó al dueño de la cuenta. No está en el repositorio ni en el `.env` local.
+  - [x] En producción, el remitente de prueba `onboarding@resend.dev` cuenta como «sin configurar»: solo
+    entrega al dueño de la cuenta de Resend y el registro fallaría para los demás.
+  - [ ] Verificar un dominio propio en Resend (*Domains → Add domain*) y poner sus registros DNS.
+  - [ ] Guardar la clave en `eecc-api` y, con el dominio verificado, `EMAIL_FROM`.
 - [ ] Landing: cambiar «Solicitar acceso por WhatsApp» por «Crear cuenta gratis» (`/registro`). Es otro repositorio.
 - [?] Al entrar desde el modal, la conversión no se reanuda sola: el archivo queda elegido y se pulsa «Procesar»
   tras ver el aviso de páginas. ¿Se prefiere que siga sola?

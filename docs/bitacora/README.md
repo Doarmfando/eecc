@@ -39,8 +39,11 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
   check` (511 pruebas, 95 % de cobertura). Recorrido en navegador con Playwright a 1366 y 375 px: portada,
   modal, código, cuenta creada con el archivo aún cargado, `/entrar`, `/registro`; sin desbordes y sin errores
   de consola más allá de los 401/400 esperados. Worker sin cambios.
-- Pendiente: el responsable crea la cuenta de Resend, verifica el dominio y define `RESEND_API_KEY` y
-  `EMAIL_FROM` en `eecc-api` (sin eso el registro queda apagado en producción). Cambiar el botón de WhatsApp de la
+- Cuenta de Resend creada: la clave envió el correo real del código al dueño de la cuenta. Como el remitente de
+  prueba de Resend (`onboarding@resend.dev`) solo entrega a ese buzón, en producción la API lo trata como si
+  faltara y el registro sigue cerrado hasta tener un dominio verificado.
+- Pendiente: el responsable verifica un dominio en Resend y define `RESEND_API_KEY` y `EMAIL_FROM` en
+  `eecc-api` (sin eso el registro queda apagado en producción). Cambiar el botón de WhatsApp de la
   landing por «Crear cuenta gratis». Más adelante: recuperar la contraseña por correo y limpiar solicitudes viejas.
 
 ## 2026-12-07 — El Gratuito convierte con marca de agua cuando pasa sus páginas gratis

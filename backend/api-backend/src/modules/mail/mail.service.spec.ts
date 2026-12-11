@@ -60,6 +60,39 @@ describe('MailService', () => {
     });
   });
 
+  it('en producción, el remitente de prueba de Resend no cuenta: el registro queda cerrado', async () => {
+    const fetchSimulado = jest.fn();
+    global.fetch = fetchSimulado;
+    for (const remitente of ['onboarding@resend.dev', 'ATLAS <onboarding@resend.dev>']) {
+      const service = construir({
+        NODE_ENV: 'production',
+        RESEND_API_KEY: 're_clave',
+        EMAIL_FROM: remitente,
+      });
+
+      expect(service.isConfigured()).toBe(false);
+      expect(service.canDeliver()).toBe(false);
+      await expect(codigoDeRechazo(service.send(MENSAJE))).resolves.toEqual({
+        code: 'EMAIL_NOT_CONFIGURED',
+      });
+    }
+    expect(fetchSimulado).not.toHaveBeenCalled();
+  });
+
+  it('fuera de producción, el remitente de prueba de Resend sí envía', async () => {
+    const fetchSimulado = jest.fn().mockResolvedValue({ ok: true, status: 200 });
+    global.fetch = fetchSimulado;
+    const service = construir({
+      NODE_ENV: 'development',
+      RESEND_API_KEY: 're_clave',
+      EMAIL_FROM: 'ATLAS <onboarding@resend.dev>',
+    });
+
+    expect(service.isConfigured()).toBe(true);
+    await service.send(MENSAJE);
+    expect(fetchSimulado).toHaveBeenCalledTimes(1);
+  });
+
   it('si el proveedor lo rechaza, EMAIL_SEND_FAILED', async () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 422 });
     const service = construir({ RESEND_API_KEY: 're_clave', EMAIL_FROM: 'a@b.pe' });

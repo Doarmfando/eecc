@@ -99,8 +99,9 @@ Las altas que hace un administrador solo admiten correos `@hotmail.com`, `@empre
 
 Las personas también pueden crear su cuenta Gratuita solas, con un código que les llega al correo. En producción eso **solo funciona con un servicio de correo**; sin él, el modal ofrece únicamente iniciar sesión. Para activarlo:
 
-1. Crear una cuenta en [Resend](https://resend.com) y verificar el dominio del remitente (p. ej. `atlasgo.pro`), con los registros DNS que indica.
-2. En `eecc-api`, definir `RESEND_API_KEY=<clave de Resend>` y `EMAIL_FROM=ATLAS <no-responder@atlasgo.pro>`. Cambiar variables redespliega el servicio.
+1. Crear una cuenta en [Resend](https://resend.com) y verificar el dominio del remitente (p. ej. `atlasgo.pro`), con los registros DNS que indica (*Domains → Add domain*). Basta una clave de tipo *Sending access*.
+2. En `eecc-api`, definir `RESEND_API_KEY=<clave de Resend>` y `EMAIL_FROM=ATLAS <no-responder@atlasgo.pro>`. Cambiar variables redespliega el servicio, salvo con `--skip-deploys`. La clave por la entrada estándar, para que no quede en el historial: `railway variable set RESEND_API_KEY --stdin --service eecc-api --skip-deploys`.
+   - El remitente de prueba que propone Resend (`onboarding@resend.dev`) **no sirve en producción**: solo entrega al dueño de la cuenta de Resend. La API lo trata como si faltara y el registro sigue cerrado hasta poner un remitente del dominio verificado.
 3. Opcionales: `SIGNUP_ENABLED=false` cierra el registro al instante (ante un abuso, por ejemplo) y `SIGNUP_ORGANIZATION_ID` fija la organización de las cuentas nuevas (vacía: la activa más antigua).
 
 `GET /v1/auth/signup` dice si quedó abierto (`enabled`). La migración `20261210120000_registro_abierto` crea la tabla `signup_requests` al arrancar.
