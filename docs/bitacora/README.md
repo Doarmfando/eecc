@@ -42,8 +42,12 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Cuenta de Resend creada: la clave envió el correo real del código al dueño de la cuenta. Como el remitente de
   prueba de Resend (`onboarding@resend.dev`) solo entrega a ese buzón, en producción la API lo trata como si
   faltara y el registro sigue cerrado hasta tener un dominio verificado.
-- Pendiente: el responsable verifica un dominio en Resend y define `RESEND_API_KEY` y `EMAIL_FROM` en
-  `eecc-api` (sin eso el registro queda apagado en producción). Cambiar el botón de WhatsApp de la
+- Desplegado en Railway (`eecc-api` y `eecc-worker`), con la migración aplicada. La app también responde en
+  `app.atlasgo.pro`. Dominio `atlasgo.pro` en Resend con sus registros en el DNS de Railway y
+  `EMAIL_FROM=ATLAS <no-responder@atlasgo.pro>`. Una primera clave de Resend quedó publicada por error en el
+  TXT del DKIM: se revocó y se corrigió el registro.
+- Pendiente: `RESEND_API_KEY` (clave nueva) en `eecc-api`; hasta entonces el registro sigue cerrado en
+  producción. Cambiar el botón de WhatsApp de la
   landing por «Crear cuenta gratis». Más adelante: recuperar la contraseña por correo y limpiar solicitudes viejas.
 
 ## 2026-12-07 — El Gratuito convierte con marca de agua cuando pasa sus páginas gratis

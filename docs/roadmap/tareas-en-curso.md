@@ -688,15 +688,23 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
 - [x] Pruebas: API `npm run check` (437) y frontend `npm run check` (511); recorrido real por HTTP y en navegador
   (capturas a 1366 y 375 px). Bitácora, manual de usuario, Railway, `.env.example`, `_base_de_datos.md`,
   tecnologías, EJECUTAR y abuso de la prueba en `comercial/README.md`.
-- [ ] Commit y push a `main` (= despliegue en Railway): pendiente de autorización.
+- [x] Commit y push a `main` (`2a7ac8d`, `c0f3b09`), autorizado por el usuario: desplegados `eecc-api` y
+  `eecc-worker` (SUCCESS), migración `20261210120000_registro_abierto` aplicada. Comprobado en
+  `app.atlasgo.pro` y en la dirección de Railway: `/health` ok, `/` y `/registro` 200, página nueva,
+  `GET /v1/auth/signup` → `enabled:false` (falta la clave).
 - [ ] Del responsable: cuenta de Resend con el dominio verificado y `RESEND_API_KEY` y `EMAIL_FROM` en
   `eecc-api`; sin eso el registro queda apagado en producción y el modal solo ofrece iniciar sesión.
   - [x] Cuenta de Resend creada y clave (*Sending access*) recibida el 2026-12-10. Probada con el correo real del
     código: llegó al dueño de la cuenta. No está en el repositorio ni en el `.env` local.
   - [x] En producción, el remitente de prueba `onboarding@resend.dev` cuenta como «sin configurar»: solo
     entrega al dueño de la cuenta de Resend y el registro fallaría para los demás.
-  - [ ] Verificar un dominio propio en Resend (*Domains → Add domain*) y poner sus registros DNS.
-  - [ ] Guardar la clave en `eecc-api` y, con el dominio verificado, `EMAIL_FROM`.
+  - [x] Dominio `atlasgo.pro` agregado en Resend y sus registros (`resend._domainkey`, `send`, `rsend`,
+    `_dmarc`) puestos en el DNS de Railway; comprobados desde fuera. La primera clave quedó publicada por
+    error en el TXT del DKIM: se revocó (comprobado: Resend la rechaza) y se corrigió el registro.
+  - [x] `EMAIL_FROM=ATLAS <no-responder@atlasgo.pro>` en `eecc-api`.
+  - [ ] `RESEND_API_KEY` (clave nueva) en `eecc-api`: todavía no está en Railway (ni en servicios, ni
+    compartida, ni como cambio pendiente). Sin ella el registro sigue cerrado.
+  - [ ] Correo de prueba desde `no-responder@atlasgo.pro` cuando esté la clave.
 - [ ] Landing: cambiar «Solicitar acceso por WhatsApp» por «Crear cuenta gratis» (`/registro`). Es otro repositorio.
 - [?] Al entrar desde el modal, la conversión no se reanuda sola: el archivo queda elegido y se pulsa «Procesar»
   tras ver el aviso de páginas. ¿Se prefiere que siga sola?

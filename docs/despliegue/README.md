@@ -13,7 +13,9 @@ Railway o Vercel. Estado verificado el 2026-12-07.
 | Enlace | Qué es | Quién lo usa |
 | --- | --- | --- |
 | <https://eecc-api-production-c75cc0b1.up.railway.app> | **La aplicación**: la página y, en `/v1`, la API | Las personas usuarias. Es la dirección que se comparte |
+| <https://app.atlasgo.pro> | La misma aplicación con el dominio propio: dominio personalizado de `eecc-api`. Registro abierto en `/registro` | Las personas usuarias y el botón «Crear cuenta gratis» de la landing |
 | <https://eecc-api-production-c75cc0b1.up.railway.app/health> | Comprobación de vida; responde `{"status":"ok"}` | Railway y quien diagnostica |
+| <https://railway.com/workspace/domains> | DNS de `atlasgo.pro`, comprado en Railway: `@` y `www` (landing, proyecto `landing-atlas`), `app` (`eecc-api`), sus `_railway-verify*` y los de Resend (`resend._domainkey`, `send`, `rsend`, `_dmarc`). No tocar los que no son tuyos | Administración (cuenta Fortex) |
 | <https://eecc.vercel.app> | Dirección vieja. Redirige a la aplicación (307), con la misma ruta | Nadie: solo sirve para no romper enlaces viejos |
 | <https://github.com/Doarmfando/eecc> | El código (repositorio público). Se trabaja solo en `main` | Desarrollo |
 | <https://railway.com/project/7f57796d-a4f5-4100-84c0-dfdf31f9c5a5> | Panel de Railway: servicios, variables, despliegues y registros | Administración (cuenta Fortex) |
