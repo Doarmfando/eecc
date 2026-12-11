@@ -38,8 +38,8 @@ export function FuncionNoIncluida({ funcion }: { funcion: FeatureCode }): ReactN
             Renueva el plan para recuperar {nombre}. Tus compras de páginas conservan su propia
             vigencia.
           </p>
-          <Link to="/saldo" className="mt-2 inline-block font-medium text-foreground underline">
-            Consultar Mi saldo
+          <Link to="/productos" className="mt-2 inline-block font-medium text-foreground underline">
+            Ver planes y precios
           </Link>
         </Alert>
       </div>

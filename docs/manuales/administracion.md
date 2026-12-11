@@ -62,8 +62,8 @@ Registra un periodo pagado de Personal. Reglas:
 - Si la persona renueva antes de tiempo, el nuevo periodo empieza al terminar el vigente.
 - Si el precio del catálogo cambió entre la cotización y el registro, la aplicación lo rechaza para
   que confirmes el monto.
-- La persona puede cancelar la renovación desde *Mi saldo*; conserva lo pagado hasta el final del
-  periodo.
+- La renovación se cancela desde la ficha de la persona en *Usuarios* (ya no hay *Mi saldo*: la
+  persona lo pide por el número de contacto); conserva lo pagado hasta el final del periodo.
 
 > Mientras no se haga el cambio de las cuentas existentes a Personal (etapa 6,
 > [informe](../roadmap/migracion-a-personal.md)), Personal está retirado del catálogo y no se

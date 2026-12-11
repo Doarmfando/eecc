@@ -8,7 +8,6 @@ import {
 
 import { useSession } from '@/app/use-session';
 import { FEATURE, type FeatureCode } from '@/features/access/access';
-import { pageHistoryQueryKey } from '@/features/balance/queries';
 import {
   findSheetCsv,
   readSummary,
@@ -76,7 +75,6 @@ export function useUploadStatement(): UseMutationResult<Job, ApiError, UploadSta
       void queryClient.invalidateQueries({ queryKey: jobHistoryQueryKey() });
       // Y el acumulado del mes, para que el aviso de la próxima subida no quede viejo.
       void queryClient.invalidateQueries({ queryKey: monthlyUsageQueryKey() });
-      void queryClient.invalidateQueries({ queryKey: pageHistoryQueryKey('consumption') });
     },
   });
 }

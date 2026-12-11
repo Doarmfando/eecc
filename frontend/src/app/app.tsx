@@ -7,7 +7,6 @@ import {
   Home,
   Tag,
   Users,
-  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -28,7 +27,6 @@ import { useAccessDialog } from '@/features/auth/access-dialog-context';
 import { AccountMenu } from '@/features/auth/account-menu';
 import { useSignupOptions } from '@/features/auth/signup-queries';
 import { cn } from '@/lib/utils';
-import { BalancePage } from '@/pages/balance-page';
 import { CommercialReportPage } from '@/pages/commercial-report-page';
 import { FinancialCalendarPage } from '@/pages/financial-calendar-page';
 import { FinancialCenterPage } from '@/pages/financial-center-page';
@@ -121,9 +119,8 @@ const ENLACES: Enlace[] = [
     Icono: CalendarDays,
     funcion: FEATURE.FINANCIAL_CALENDAR,
   },
-  // Para todas las membresías: el saldo y cómo comprar no dependen de las vistas (ADR-0019).
-  { to: '/saldo', etiqueta: 'Mi saldo', Icono: Wallet },
-  // Los cuatro productos con su precio, para cualquier membresía (prompt maestro §13 y §14).
+  // Los productos con su precio y cómo comprar, para cualquier membresía (prompt maestro §13 y
+  // §14). No hay página de saldo aparte: lo que queda se ve al convertir.
   { to: '/productos', etiqueta: 'Planes y precios', Icono: Tag },
 ];
 
@@ -489,14 +486,8 @@ function Contenido(): ReactNode {
           </Protegida>
         }
       />
-      <Route
-        path="/saldo"
-        element={
-          <Protegida>
-            <BalancePage />
-          </Protegida>
-        }
-      />
+      {/* «Mi saldo» se quitó: un enlace viejo lleva a Planes y precios. */}
+      <Route path="/saldo" element={<Navigate to="/productos" replace />} />
       <Route
         path="/productos"
         element={

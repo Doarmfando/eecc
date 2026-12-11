@@ -149,7 +149,9 @@ Profesional). Su comportamiento no cambia.
   lista de productos activos y la cotización, con cualquier sesión.
 - `PERSONAL` existe desde la migración del catálogo, pero **retirado**: se ofrece recién cuando el
   saldo pase a lotes y Básica y Especial migren a él, para que nadie quede con un modelo de cobro
-  a medias.
+  a medias. **Actualización 2026-12-11:** se ofrece ya, a pedido del usuario (migración
+  `20261211120000_ofrecer_personal`), sin mover a nadie: el corte de Básica y Especial (etapa 6)
+  sigue pendiente de su propia autorización. Ese día también se quitó la página *Mi saldo*.
 - La rama comercial calcula el saldo y reserva páginas por lotes. El cambio de membresías de las
   cuentas existentes requiere la etapa 6.
 - *Mi saldo* muestra compras y consumo en historiales paginados. El consumo se lee de

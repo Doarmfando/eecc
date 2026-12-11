@@ -467,7 +467,7 @@ describe('UploadPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('muestra el saldo disponible y el acceso a Mi saldo antes de subir', async () => {
+  it('muestra las páginas que quedan antes de subir, sin página de saldo aparte', async () => {
     const sesionConPlan = {
       ...SESION,
       plan: {
@@ -496,9 +496,10 @@ describe('UploadPage', () => {
     renderApp();
     await esperarSesion();
 
-    const enlace = await screen.findByRole('link', { name: 'Ver mi saldo' });
-    expect(enlace).toHaveAttribute('href', '/saldo');
-    expect(enlace.closest('p')).toHaveTextContent('Te quedan 3 páginas (3 de tu membresía)');
+    await waitFor(() => {
+      expect(document.body.textContent).toMatch(/Te quedan 3 páginas \(3 de tu membresía\)/);
+    });
+    expect(screen.queryByRole('link', { name: 'Ver mi saldo' })).not.toBeInTheDocument();
   });
 
   it('rechaza en el borde un archivo vacío, sin llamar al servidor', async () => {

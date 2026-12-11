@@ -158,10 +158,7 @@ export function JobSummary({ job }: { job: Job }): ReactNode {
           >
             El PDF pasaba tus páginas gratis: se convirtió igual, sin descontar páginas, pero con la
             marca de agua de ATLAS y sin CSV. Con páginas compradas, el mismo PDF sale limpio:{' '}
-            <Link to="/saldo" className="font-medium underline">
-              compra más páginas
-            </Link>{' '}
-            o mira{' '}
+            compra más páginas en{' '}
             <Link to="/productos" className="font-medium underline">
               Planes y precios
             </Link>{' '}

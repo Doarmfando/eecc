@@ -114,9 +114,34 @@ describe('Planes y precios', () => {
     expect(profesional).toHaveTextContent('Sin necesidad de suscripción');
     expect(profesional).toHaveTextContent('No habilita las vistas de Personal');
 
+    // Sin página de saldo aparte.
+    expect(screen.queryByRole('link', { name: /saldo/i })).not.toBeInTheDocument();
+  });
+
+  it('sin teléfono de soporte, los precios se coordinan con el administrador', async () => {
+    stubCatalogo([GRATUITO]);
+    renderWithProviders(<ProductsPage />, {
+      usuario: { ...USUARIO_GRATUITO, supportPhone: null },
+    });
+
     expect(
-      screen.getByRole('link', { name: 'Ver mi saldo y calcular una recarga' }),
-    ).toHaveAttribute('href', '/saldo');
+      await screen.findByText(
+        /coordinar precios de recargas y suscripciones, pregunta a tu administrador/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('da el número de contacto para coordinar precios, con enlace a WhatsApp', async () => {
+    stubCatalogo([GRATUITO, PERSONAL]);
+    renderWithProviders(<ProductsPage />, {
+      usuario: { ...USUARIO_GRATUITO, supportPhone: '944 532 822' },
+    });
+
+    const numero = await screen.findByRole('link', { name: '944 532 822' });
+    expect(numero).toHaveAttribute('href', 'https://wa.me/51944532822');
+    expect(numero.closest('p')).toHaveTextContent(
+      /Para coordinar precios de recargas y suscripciones, escríbenos al 944 532 822/,
+    );
   });
 
   it('con Personal a la venta, muestra su precio mensual y sus páginas', async () => {
@@ -125,7 +150,7 @@ describe('Planes y precios', () => {
 
     const personal = await screen.findByRole('article', { name: 'ATLAS Personal' });
     expect(personal).toHaveTextContent(/S\/\s?19\.90/);
-    expect(personal).toHaveTextContent('al mes · 50 páginas por periodo');
+    expect(personal).toHaveTextContent('al mes · 50 páginas por mes');
     expect(personal).not.toHaveTextContent('Próximamente');
     expect(personal).toHaveTextContent('Más completo');
     expect(personal).toHaveTextContent('Todo lo del Gratuito');

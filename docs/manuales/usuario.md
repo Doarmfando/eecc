@@ -55,7 +55,7 @@ La aplicación te lo avisa antes de enviar el archivo y en el resultado. Si comp
 volver a subir el mismo PDF y saldrá **sin marca** (y entonces sí descuenta sus páginas). Un PDF de más
 de 5 páginas no se puede convertir sin páginas suficientes.
 
-## 3. Tu saldo de páginas: *Mi saldo*
+## 3. Tus páginas
 
 Tus páginas vienen en **lotes**, cada uno con su propio vencimiento:
 
@@ -66,15 +66,8 @@ Tus páginas vienen en **lotes**, cada uno con su propio vencimiento:
 - **Compras**: Recargas y paquetes Profesional. Cada compra vence a los días indicados (90, por
   ejemplo) y no mueve el vencimiento de las anteriores.
 
-En *Mi saldo* ves:
-
-- Cuántas páginas te quedan en total y en cada lote, con su fecha de vencimiento.
-- **Un aviso si tienes páginas por vencer** en los próximos 7 días. También aparece una línea corta
-  en *Nuevo documento*.
-- Los precios para comprar más y una calculadora para recargas sueltas. Si un paquete Profesional
-  te sale más barato, la calculadora te lo sugiere.
-- Tu historial de compras y tu historial de consumo, aunque tu membresía no tenga historial de
-  documentos.
+No hay una página de saldo aparte: en *Nuevo documento*, antes de subir, ves cuántas páginas te
+quedan y si alguna vence pronto. Los precios están en *Planes y precios*.
 
 Las páginas se gastan **primero de lo que vence antes**, para que pierdas lo menos posible.
 
@@ -85,10 +78,13 @@ consumió.
 
 Todavía no se paga dentro de la aplicación:
 
-1. Paga por Yape el monto que indica la aplicación.
-2. Envía el comprobante a soporte (el teléfono aparece en *Mi saldo* y en *Planes y precios*) o a tu
-   administrador.
-3. Cuando confirmen el pago, las páginas aparecen en tu saldo.
+1. Escribe al número de contacto que aparece en *Planes y precios* (por WhatsApp) para coordinar el
+   precio de tu recarga o tu suscripción.
+2. Paga por Yape y envía el comprobante.
+3. Cuando confirmen el pago, las páginas o la membresía quedan activas.
+
+Para dejar de renovar ATLAS Personal, pídelo por ese mismo número: conservas lo pagado hasta el final
+del periodo.
 
 ## 4. Tus documentos guardados
 

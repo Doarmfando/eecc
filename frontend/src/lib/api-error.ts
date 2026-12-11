@@ -18,7 +18,7 @@ const MESSAGES: Record<string, string> = {
   SESSION_EXPIRED: 'Tu sesión caducó. Vuelve a entrar.',
   INSUFFICIENT_ROLE: 'Tu rol no permite hacer esto.',
   PLAN_FEATURE_REQUIRED:
-    'Esta función requiere una membresía que la incluya y esté vigente. Consulta «Mi saldo».',
+    'Esta función requiere una membresía que la incluya y esté vigente. Consulta «Planes y precios».',
   DOCUMENT_REQUIRED: 'Selecciona un archivo PDF antes de enviar.',
   UNSUPPORTED_MEDIA_TYPE:
     'El archivo no es un PDF. Sube el estado de cuenta en PDF, tal como lo descargaste de tu banca.',
@@ -50,11 +50,11 @@ const MESSAGES: Record<string, string> = {
   RESPONSE_CONTRACT_MISMATCH: 'La respuesta del servidor no es compatible con esta versión.',
   NETWORK_ERROR: 'No se pudo contactar al servidor.',
   PDF_PAGE_LIMIT_EXCEEDED:
-    'El PDF tiene más páginas de las que te quedan. Divídelo en partes más cortas o compra más páginas en «Mi saldo».',
+    'El PDF tiene más páginas de las que te quedan. Divídelo en partes más cortas o compra más páginas en «Planes y precios».',
   MONTHLY_PAGE_QUOTA_EXCEEDED:
-    'Ya usaste todas las páginas de tu membresía de este periodo y no te quedan compradas. Compra más en «Mi saldo» o espera a que se renueve tu periodo.',
+    'Ya usaste todas las páginas de tu membresía de este periodo y no te quedan compradas. Compra más en «Planes y precios» o espera a que se renueve tu periodo.',
   TRIAL_ALREADY_USED:
-    'Ya usaste las páginas de tu prueba gratuita; no se renueva. Compra páginas en «Mi saldo» o pide a un administrador una membresía.',
+    'Ya usaste las páginas de tu prueba gratuita; no se renueva. Compra páginas en «Planes y precios» o pide a un administrador una membresía.',
   UPLOAD_IN_PROGRESS:
     'Tienes otra subida en curso que ya tiene apartadas las páginas que te quedan. Espera a que termine y vuelve a intentarlo.',
   ROLE_ABOVE_YOURS: 'Esa cuenta o ese rol están por encima del tuyo.',
@@ -77,7 +77,7 @@ function describePageLimit(meta: Record<string, number> | undefined): string | n
   if (paginas === undefined || restante === undefined) {
     return null;
   }
-  return `El PDF tiene ${String(paginas)} páginas y ahora puedes convertir hasta ${String(restante)}. Divídelo en partes de ${String(restante)} páginas o menos, o compra más páginas en «Mi saldo».`;
+  return `El PDF tiene ${String(paginas)} páginas y ahora puedes convertir hasta ${String(restante)}. Divídelo en partes de ${String(restante)} páginas o menos, o compra más páginas en «Planes y precios».`;
 }
 
 /** Cuánto da tu membresía por periodo, cuando el rechazo trae los números. */
@@ -87,7 +87,7 @@ function describeMonthlyQuota(meta: Record<string, number> | undefined): string 
   if (usado === undefined || cupo === undefined) {
     return null;
   }
-  return `Ya usaste ${String(usado)} de las ${String(cupo)} páginas de tu membresía en este periodo y no te quedan compradas. Compra más en «Mi saldo» o espera a que se renueve tu periodo.`;
+  return `Ya usaste ${String(usado)} de las ${String(cupo)} páginas de tu membresía en este periodo y no te quedan compradas. Compra más en «Planes y precios» o espera a que se renueve tu periodo.`;
 }
 
 export function describeError(error: unknown): string {

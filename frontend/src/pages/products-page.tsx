@@ -1,8 +1,6 @@
 import { Check, Minus } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Link } from 'react-router-dom';
-
 import { useSession } from '@/app/use-session';
 import { Alert } from '@/components/ui/alert';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
@@ -145,7 +143,7 @@ function TarjetaPersonal({
         plan?.priceCents ? (
           <Precio
             principal={formatPrice(plan.priceCents, plan.currency)}
-            detalle={`al mes · ${formatCount(plan.monthlyPageQuota ?? 0)} páginas por periodo`}
+            detalle={`al mes · ${formatCount(plan.monthlyPageQuota ?? 0)} páginas por mes`}
           />
         ) : (
           <p className="text-sm text-muted-foreground">Todavía no se ofrece.</p>
@@ -213,6 +211,12 @@ function TarjetaProfesional({ paquetes }: { paquetes: CommercialProduct[] }): Re
       />
     </Producto>
   );
+}
+
+/** WhatsApp del teléfono de soporte; un celular peruano de 9 dígitos lleva el 51 delante. */
+function enlaceDeWhatsApp(telefono: string): string {
+  const digitos = telefono.replace(/\D/g, '');
+  return `https://wa.me/${digitos.length === 9 ? `51${digitos}` : digitos}`;
 }
 
 /**
@@ -294,23 +298,25 @@ export function ProductsPage(): ReactNode {
         <div>
           <CardTitle>Cómo comprar</CardTitle>
           <CardDescription>
-            Paga por Yape y envía el comprobante
             {telefono ? (
               <>
-                {' '}
-                a soporte al <strong className="text-foreground">{telefono}</strong>
+                Para coordinar precios de recargas y suscripciones, escríbenos al{' '}
+                <a
+                  href={enlaceDeWhatsApp(telefono)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-foreground underline"
+                >
+                  {telefono}
+                </a>{' '}
+                (WhatsApp).
               </>
             ) : (
-              ' a tu administrador'
-            )}
-            . Lo que compres se activa apenas se confirma el pago.
+              'Para coordinar precios de recargas y suscripciones, pregunta a tu administrador.'
+            )}{' '}
+            Se paga por Yape y lo que compres se activa apenas se confirma el pago.
           </CardDescription>
         </div>
-        <p className="text-sm">
-          <Link to="/saldo" className="font-medium text-primary underline">
-            Ver mi saldo y calcular una recarga
-          </Link>
-        </p>
       </Card>
     </div>
   );

@@ -13,6 +13,18 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-11 — ATLAS Personal a la venta, sin «Mi saldo» y con número de contacto
+
+- Pedido (con la imagen de los planes): quitar «Mi saldo», que no se vea ni se calcule aparte; los planes son
+  Gratuito, Personal y Profesional, así que Personal no puede decir «Próximamente»; y el número 944 532 822
+  para coordinar precios de recargas y suscripciones.
+- Hecho: migración `20261211120000_ofrecer_personal` (solo `is_active = true`; nadie cambia de plan, la etapa 6
+  sigue pendiente). Se borró la página `/saldo` y lo que solo ella usaba; los enlaces y mensajes pasan a
+  «Planes y precios» y `/saldo` redirige ahí. «Cómo comprar» da el número con enlace a WhatsApp, desde
+  `SUPPORT_PHONE`. Cancelar la renovación de Personal queda para el administrador, en *Usuarios*.
+- Verificación: frontend `npm run check` (516), API `npm run check` (439); migración en base nueva,
+  idempotente y sin deriva.
+
 ## 2026-12-10 — Registro abierto con código por correo y portada sin herramientas
 
 - Hecho: quien llega sin sesión ve la vista de carga, sin herramientas (la barra lateral solo trae «Nuevo

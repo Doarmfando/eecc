@@ -77,8 +77,10 @@ ATLAS no se presenta solo como un convertidor de PDF a Excel.
 
 Propuesta general: **«Una sola cuenta. Diferentes necesidades. Total libertad para elegir.»**
 
-Pendiente: la app todavía no tiene una vista que presente los cuatro productos con estos mensajes
-(§21 de la lista de tareas). Hoy solo aparecen en *Mi saldo* y en el aviso de una vista bloqueada.
+La vista *Planes y precios* presenta los productos con estos mensajes; ATLAS Personal se ofrece desde
+el 2026-12-11. No hay página *Mi saldo* (se quitó a pedido del usuario): las páginas que quedan se ven al
+convertir, y los precios de recargas y suscripciones se coordinan por el número de contacto
+(`SUPPORT_PHONE`).
 
 ## Rentabilidad preliminar
 

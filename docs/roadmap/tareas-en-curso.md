@@ -167,6 +167,13 @@ páginas por S/ 29.90/59.90/89.90, 90 días, pago único)
 - «Te dije que borres esta vista y ruta, que ya no se usarán» (captura de `/entrar`); «que me mande de frente a la
   app, con el modal de iniciar sesión abierto» → §26.
 
+**2026-12-11** (con la imagen de los planes: Gratuito S/ 0.00 con 3 páginas una vez; Personal S/ 19.90 al mes
+con 50 páginas; Profesional 500/2,000/6,000 páginas por S/ 29.90/59.90/89.90, 90 días, pago único)
+
+- «En eso [Planes y precios], quita el Mi saldo: eso no se verá ni se tiene que calcular aparte» → §27.
+- «Los planes son esos, ¿por qué dice Próximamente? Si ya te pasé esa imagen antes» → §27.
+- «Agrega ese número de contacto 944 532 822 para que coordinen precios de recargas y suscripciones» → §27.
+
 ## Forma de trabajo
 
 - [x] Plan de trabajo armado y ejecutado de corrido, sin pausas para preguntar.
@@ -716,6 +723,23 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
   modal de iniciar sesión abierto»): redirige a `/?acceso=entrar`. Las rutas privadas sin sesión abren el modal
   sobre la portada y, al entrar, vuelven a la ruta pedida; el aviso de sesión cerrada sale en el modal. Se borraron
   la página, su CSS y sus imágenes (`public/login-assets`).
-- [ ] Landing (`landing-atlas`): «Iniciar sesión» lleva a `https://app.atlasgo.pro/?acceso=entrar`.
+- [x] Landing (`landing-atlas`): «Iniciar sesión» lleva a `https://app.atlasgo.pro/?acceso=entrar`. Desplegado
+  (aprobado en Railway el 2026-12-11) junto con la home en `/inicio`.
 - [?] Al entrar desde el modal, la conversión no se reanuda sola: el archivo queda elegido y se pulsa «Procesar»
   tras ver el aviso de páginas. ¿Se prefiere que siga sola?
+
+## 27. Planes como en la imagen, sin «Mi saldo» y con número de contacto (2026-12-11)
+
+- [x] Ofrecer ATLAS Personal (S/ 19.90 al mes, 50 páginas): estaba retirado (`is_active = false`) desde la
+  migración del catálogo, y por eso decía «Próximamente». Migración `20261211120000_ofrecer_personal`
+  (solo lo activa; probada en una base nueva, idempotente y sin deriva). Nadie cambia de plan: el corte de
+  Básica y Especial (`migrate-personal --apply`, etapa 6) sigue pendiente de autorización aparte.
+- [x] Quitar «Mi saldo»: borrada la página `/saldo` (con su calculadora, el historial de compras y consumo y el
+  aviso de páginas por vencer de esa página), el enlace del menú y los enlaces y mensajes que mandaban ahí
+  (pasan a «Planes y precios»). `/saldo` redirige a `/productos`. La API conserva sus endpoints, sin uso.
+  Cancelar la renovación de Personal queda en la ficha de *Usuarios* (lo hace un administrador).
+- [x] Número de contacto 944 532 822: `SUPPORT_PHONE` en `eecc-api`; «Cómo comprar» dice «Para coordinar
+  precios de recargas y suscripciones, escríbenos al 944 532 822 (WhatsApp)», con enlace a WhatsApp. Es el
+  mismo teléfono de soporte que sale en el resto de la app.
+- [x] Chequeos: frontend 516 pruebas, API 439.
+- [x] Landing: ícono de ATLAS en la pestaña (pedido del mismo día: «cambia ese ícono de Next»).

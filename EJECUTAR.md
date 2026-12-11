@@ -117,7 +117,7 @@ importe que muestra la pantalla e ingresa el número de operación. Una renovaci
 empieza después del último día cubierto. Reutilizar la referencia de ese mismo pago conserva el
 registro original.
 
-La persona puede consultar su vigencia y sus cobros en **Mi saldo**. **Cancelar renovación**
+La vigencia y los cobros se ven en la ficha de la persona, en **Usuarios** (ya no hay *Mi saldo*). **Cancelar renovación**
 conserva los periodos ya pagados, incluidos los registrados anticipadamente. La renovación se
 registra cuando se confirma el siguiente pago.
 

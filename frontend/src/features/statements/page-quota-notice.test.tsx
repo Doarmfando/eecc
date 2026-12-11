@@ -106,7 +106,8 @@ describe('PageQuotaNotice', () => {
         /Te quedan 78 páginas \(38 de tu membresía este periodo y 40 compradas\)/,
       );
     });
-    expect(screen.getByRole('link', { name: 'Ver mi saldo' })).toHaveAttribute('href', '/saldo');
+    // Sin enlace a una página de saldo: ya no existe.
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('avisa en la misma línea si algunas páginas vencen pronto', async () => {
@@ -178,7 +179,7 @@ describe('PageQuotaNotice', () => {
     expect(container.querySelector('.text-destructive')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'comprar más páginas' })).toHaveAttribute(
       'href',
-      '/saldo',
+      '/productos',
     );
   });
 
@@ -249,10 +250,6 @@ describe('PageQuotaNotice', () => {
       );
       // Es un aviso, no un error: el archivo se puede enviar.
       expect(container.querySelector('.text-destructive')).not.toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'compra más páginas' })).toHaveAttribute(
-        'href',
-        '/saldo',
-      );
       expect(screen.getByRole('link', { name: 'Planes y precios' })).toHaveAttribute(
         'href',
         '/productos',

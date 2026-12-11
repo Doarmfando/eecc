@@ -188,7 +188,12 @@ describe('Membresía Básica', () => {
 
     const menu = await screen.findByRole('navigation', { name: 'Navegación' });
     expect(within(menu).getByRole('link', { name: 'Nuevo documento' })).toBeInTheDocument();
-    expect(within(menu).getByRole('link', { name: 'Mi saldo' })).toHaveAttribute('href', '/saldo');
+    // Sin página de saldo aparte: lo que queda se ve al convertir; comprar, en Planes y precios.
+    expect(within(menu).queryByRole('link', { name: 'Mi saldo' })).not.toBeInTheDocument();
+    expect(within(menu).getByRole('link', { name: 'Planes y precios' })).toHaveAttribute(
+      'href',
+      '/productos',
+    );
     expect(within(menu).queryByRole('link', { name: 'Historial' })).not.toBeInTheDocument();
     expect(within(menu).queryByRole('link', { name: 'Centro Financiero' })).not.toBeInTheDocument();
     expect(await screen.findByText(/10 páginas acumuladas al mes/)).toBeInTheDocument();

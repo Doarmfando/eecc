@@ -43,7 +43,7 @@ function SinSaldoSuficiente(): ReactNode {
   return (
     <>
       Puedes{' '}
-      <Link to="/saldo" className="font-medium underline">
+      <Link to="/productos" className="font-medium underline">
         comprar más páginas
       </Link>{' '}
       o dividir el PDF en partes más cortas.
@@ -55,11 +55,7 @@ function SinSaldoSuficiente(): ReactNode {
 function ParaUnResultadoLimpio(): ReactNode {
   return (
     <>
-      Para un resultado limpio,{' '}
-      <Link to="/saldo" className="font-medium underline">
-        compra más páginas
-      </Link>{' '}
-      o mira{' '}
+      Para un resultado limpio, compra más páginas en{' '}
       <Link to="/productos" className="font-medium underline">
         Planes y precios
       </Link>
@@ -142,7 +138,7 @@ export function PageQuotaNotice({ selectedFile }: { selectedFile: File | null })
             ? `Tu membresía te da páginas nuevas el ${describirFecha(saldo.period.endsAt)}. `
             : ''}
         Para seguir convirtiendo,{' '}
-        <Link to="/saldo" className="font-medium underline">
+        <Link to="/productos" className="font-medium underline">
           compra más páginas
         </Link>
         .
@@ -251,9 +247,6 @@ export function PageQuotaNotice({ selectedFile }: { selectedFile: File | null })
           marca de agua y sin CSV.{' '}
         </>
       ) : null}
-      <Link to="/saldo" className="underline">
-        Ver mi saldo
-      </Link>
     </p>
   );
 }

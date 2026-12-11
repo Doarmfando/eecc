@@ -119,10 +119,6 @@ describe('JobSummary', () => {
 
     expect(screen.getByText('Este Excel tiene marca de agua y no trae CSV')).toBeInTheDocument();
     expect(screen.getByText(/Con páginas compradas, el mismo PDF sale limpio/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'compra más páginas' })).toHaveAttribute(
-      'href',
-      '/saldo',
-    );
     expect(screen.getByRole('link', { name: 'Planes y precios' })).toHaveAttribute(
       'href',
       '/productos',
