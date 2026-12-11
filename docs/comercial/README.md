@@ -113,11 +113,14 @@ no muestra márgenes.
 
 El prompt pide «mecanismos razonables para prevenir el abuso de la prueba gratuita». Hoy:
 
-- **No hay registro abierto.** Las cuentas las crea un administrador
-  ([ADR-0005](../decisiones/ADR-0005-identidad-de-usuarios-y-sesiones.md)), así que nadie puede
-  abrir cuentas en serie para repetir la prueba. La API solo expone entrar, salir y cambiar la
-  contraseña.
-- **Solo se admiten ciertos dominios de correo** en las altas (`ALLOWED_EMAIL_DOMAINS`).
+- **Registro abierto con código por correo** desde el 2026-12-10
+  ([ADR-0024](../decisiones/ADR-0024-registro-abierto-con-codigo-por-correo.md)). La cuenta solo nace al
+  escribir el código que llega al correo; los alias del mismo buzón (`+etiqueta`, puntos de Gmail) cuentan
+  como una sola persona; hay límites de códigos por correo (60 s entre envíos, 5 por hora) y de solicitudes y
+  cuentas por conexión (10 por hora, 5 cuentas al día). Con buzones distintos, una persona todavía puede
+  repetir la prueba: los límites lo frenan, no lo impiden. `SIGNUP_ENABLED=false` lo cierra al instante.
+- **Los dominios de correo** (`ALLOWED_EMAIL_DOMAINS`) solo limitan las altas de un administrador; el
+  registro abierto admite cualquiera.
 - **La prueba es una por persona.** Es un lote `TRIAL` único por persona y organización
   (`period_key = 'TRIAL'`), y `trial_used_at` no vuelve a nulo aunque la persona cambie de plan y
   regrese a Gratuito.
@@ -128,6 +131,5 @@ El prompt pide «mecanismos razonables para prevenir el abuso de la prueba gratu
   ([ADR-0023](../decisiones/ADR-0023-gratuito-con-marca-de-agua.md)). No sirve como entregable final,
   así que no reemplaza a comprar páginas.
 
-**Cuándo revisar esto:** si se abre el registro público, hacen falta como mínimo verificación del
-correo, un límite de altas por origen y alguna señal para detectar varias cuentas de la misma
-persona. Con lo de hoy, cada alta nueva tendría su propia prueba.
+**Cuándo revisar esto:** si se ven altas en serie, bloquear dominios de correos desechables y bajar los
+límites de `SIGNUP_LIMITS`; si hiciera falta más, pedir un dato que cueste repetir (p. ej. un teléfono).

@@ -13,6 +13,36 @@ Registrar cambios materiales en orden descendente. No incluir datos bancarios, r
 - Pendiente: siguiente paso concreto.
 ```
 
+## 2026-12-10 — Registro abierto con código por correo y portada sin herramientas
+
+- Hecho: quien llega sin sesión ve la vista de carga, sin herramientas (la barra lateral solo trae «Nuevo
+  documento» y una invitación a crear la cuenta; la cabecera, «Iniciar sesión» y «Crear cuenta»). Al pulsar
+  «Procesar estado de cuenta» el archivo no se envía: se abre un **modal** con el nombre del archivo y las
+  pestañas «Crear cuenta» e «Iniciar sesión». El registro pide nombre, correo y contraseña, envía un código de
+  6 dígitos y, al escribirlo, crea la cuenta (Usuario, plan Gratuito sin vencimiento) con la sesión iniciada. La
+  pantalla de debajo no se desmonta: el archivo sigue elegido y un aviso dice que se puede procesar.
+- Hecho (API): `GET/POST /v1/auth/signup` y `POST /v1/auth/signup/verify`; tabla `signup_requests` (migración
+  `20261210120000_registro_abierto`); envío por Resend con `fetch` (`MailService`); alias del mismo buzón como
+  una sola persona; límites por correo y por conexión (HMAC de la IP); un correo que ya tiene cuenta recibe un
+  aviso en vez del código, con la misma respuesta. `AuthService.openSession` y `toSessionUserDto` se separaron
+  para que el registro abra la sesión igual que el login.
+- Hecho (frontend): `LoginForm`, `SignupForm` y `AccesoACuenta` compartidos por el modal (`AccessDialogProvider`)
+  y por `/entrar` y la nueva `/registro`; la página de entrada conserva su diseño con las pestañas nuevas.
+- Decisión: [ADR-0024](../decisiones/ADR-0024-registro-abierto-con-codigo-por-correo.md), que reemplaza en parte a
+  ADR-0005. Las preguntas al usuario: verificación por código de correo; sin sesión, la vista de carga, y el
+  login como modal porque interrumpe una acción. Al entrar no se reanuda la conversión sola, para que se vea el
+  aviso de páginas (marca de agua) antes de subir.
+- Verificación: API `npm run check` (437 pruebas; 21 nuevas del registro, 5 del correo, 3 del controlador, 4 de
+  `openSession`, 9 de alias). Migración aplicada a una base nueva en el PostgreSQL local del proyecto (puerto
+  5433) y `prisma migrate diff` sin diferencias. Recorrido real por HTTP con la API levantada: código incorrecto
+  con intentos restantes, cuenta creada con sesión y 3 páginas de prueba, alias detectado. Frontend `npm run
+  check` (511 pruebas, 95 % de cobertura). Recorrido en navegador con Playwright a 1366 y 375 px: portada,
+  modal, código, cuenta creada con el archivo aún cargado, `/entrar`, `/registro`; sin desbordes y sin errores
+  de consola más allá de los 401/400 esperados. Worker sin cambios.
+- Pendiente: el responsable crea la cuenta de Resend, verifica el dominio y define `RESEND_API_KEY` y
+  `EMAIL_FROM` en `eecc-api` (sin eso el registro queda apagado en producción). Cambiar el botón de WhatsApp de la
+  landing por «Crear cuenta gratis». Más adelante: recuperar la contraseña por correo y limpiar solicitudes viejas.
+
 ## 2026-12-07 — El Gratuito convierte con marca de agua cuando pasa sus páginas gratis
 
 - Hecho: un Gratuito vigente ya no se rechaza con `TRIAL_ALREADY_USED`. Si el PDF pasa las páginas gratis que le

@@ -254,13 +254,26 @@ function joinUrl(baseUrl: string, path: string): string {
   return new URL(path, baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`).toString();
 }
 
+/** Solo números con nombre: intentos que quedan, segundos de espera (ADR-0024). */
+function metaNumerica(raw: object): Record<string, number> | undefined {
+  if (!('meta' in raw) || typeof raw.meta !== 'object' || raw.meta === null) {
+    return undefined;
+  }
+  const meta = Object.fromEntries(
+    Object.entries(raw.meta).filter(
+      (entrada): entrada is [string, number] => typeof entrada[1] === 'number',
+    ),
+  );
+  return Object.keys(meta).length > 0 ? meta : undefined;
+}
+
 async function readError(response: Response): Promise<ApiError> {
   const raw: unknown = await response.json().catch(() => null);
   if (typeof raw === 'object' && raw !== null && 'code' in raw && typeof raw.code === 'string') {
     // La referencia es lo que soporte necesita para encontrar el fallo en el registro.
     const requestId =
       'requestId' in raw && typeof raw.requestId === 'string' ? raw.requestId : undefined;
-    return new ApiError(raw.code, response.status, requestId);
+    return new ApiError(raw.code, response.status, requestId, undefined, metaNumerica(raw));
   }
   return new ApiError('REQUEST_FAILED', response.status);
 }
@@ -307,6 +320,50 @@ export async function login(
   return (await pedir(baseUrl, 'v1/auth/login', {
     method: 'POST',
     body: { email, password },
+  })) as SessionUser;
+}
+
+/** Si se puede crear una cuenta y cuántas páginas gratis trae (ADR-0024). */
+export interface SignupOptions {
+  enabled: boolean;
+  freePages: number | null;
+}
+
+export interface SignupCodeSent {
+  expiresInSeconds: number;
+  resendAfterSeconds: number;
+}
+
+export async function fetchSignupOptions(
+  baseUrl: string,
+  signal?: AbortSignal,
+): Promise<SignupOptions> {
+  return (await pedir(baseUrl, 'v1/auth/signup', {
+    method: 'GET',
+    ...(signal ? { signal } : {}),
+  })) as SignupOptions;
+}
+
+/** Envía el código al correo. Repetirlo reemplaza el código anterior. */
+export async function requestSignupCode(
+  baseUrl: string,
+  datos: { email: string; displayName: string; password: string },
+): Promise<SignupCodeSent> {
+  return (await pedir(baseUrl, 'v1/auth/signup', {
+    method: 'POST',
+    body: datos,
+  })) as SignupCodeSent;
+}
+
+/** Con el código correcto la cuenta queda creada y la sesión, abierta. */
+export async function verifySignupCode(
+  baseUrl: string,
+  email: string,
+  code: string,
+): Promise<SessionUser> {
+  return (await pedir(baseUrl, 'v1/auth/signup/verify', {
+    method: 'POST',
+    body: { email, code },
   })) as SessionUser;
 }
 

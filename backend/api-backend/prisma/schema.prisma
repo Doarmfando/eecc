@@ -153,6 +153,41 @@ model User {
   @@map("users")
 }
 
+/// Registro abierto (ADR-0024): una solicitud por correo, que espera el código que
+/// se envió a ese correo. La cuenta (`users`) solo nace al verificarlo, así que
+/// nadie aparta el correo de otra persona sin tener acceso a su buzón.
+model SignupRequest {
+  id              String    @id @default(uuid()) @db.Uuid
+  emailNormalized String    @unique @map("email_normalized") @db.VarChar(320)
+  /// El correo sin alias (`+etiqueta`, puntos de Gmail): dos alias del mismo buzón
+  /// no dan dos cuentas ni dos pruebas gratuitas.
+  emailCanonical  String    @map("email_canonical") @db.VarChar(320)
+  displayName     String    @map("display_name") @db.VarChar(160)
+  /// Derivación scrypt, igual que `users.password_hash`. Nunca el valor en claro.
+  passwordHash    String    @map("password_hash") @db.VarChar(255)
+  /// SHA-256 del código junto con el id de la solicitud. El código no se guarda.
+  codeHash        String    @map("code_hash") @db.VarChar(64)
+  codeExpiresAt   DateTime  @map("code_expires_at") @db.Timestamptz(6)
+  /// Códigos equivocados contra el código vigente; al llegar al tope, el código caduca.
+  failedAttempts  Int       @default(0) @map("failed_attempts")
+  /// Códigos enviados desde `window_started_at`: limita los reenvíos a un correo.
+  sendCount       Int       @default(1) @map("send_count")
+  windowStartedAt DateTime  @default(now()) @map("window_started_at") @db.Timestamptz(6)
+  lastSentAt      DateTime  @default(now()) @map("last_sent_at") @db.Timestamptz(6)
+  /// HMAC de la conexión de origen: limita solicitudes y altas por conexión sin
+  /// guardar la dirección IP.
+  clientKey       String    @map("client_key") @db.VarChar(64)
+  /// Última vez que esta solicitud creó una cuenta. Se conserva para el límite diario.
+  verifiedAt      DateTime? @map("verified_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([emailCanonical])
+  @@index([clientKey, lastSentAt])
+  @@index([clientKey, verifiedAt])
+  @@map("signup_requests")
+}
+
 /// Sesión de navegador. Token opaco y no JWT: así cerrar sesión o desactivar a una
 /// persona surte efecto de inmediato, sin esperar a que caduque nada firmado.
 /// Solo se almacena el hash del token; el valor viaja en una cookie httpOnly.

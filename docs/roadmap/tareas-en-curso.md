@@ -153,6 +153,15 @@ páginas por S/ 29.90/59.90/89.90, 90 días, pago único)
 - «Acá está la marca de agua en landing, mándala a eecc, comitéalo, pushéalo y mándalo a Railway» → §25:
   guardar el archivo en el worker, commit, push y despliegue del worker.
 
+**2026-12-10** (registro abierto)
+
+- «Que el proyecto presente el inicio sin herramientas como un uso gratuito y que obligue a crear usuario antes
+  de usarse, ya sea el gratuito o de pago, porque lo vamos a vender por usuarios» → §26.
+- Respuestas a las preguntas: verificación con **código por correo**; sin sesión «va a ver la vista inicial para
+  cargar un estado de cuenta, pero cuando lo intente le pedirá registrarse o iniciar sesión» → §26.
+- «Crea un login; creo que para este caso deberías rediseñarlo y analizar si será modal, porque será encima de
+  una acción que lo interrumpe» → §26, modal de acceso.
+
 ## Forma de trabajo
 
 - [x] Plan de trabajo armado y ejecutado de corrido, sin pausas para preguntar.
@@ -666,3 +675,22 @@ Mapa completo en [`despliegue/README.md`](../despliegue/README.md).
   un plan.
 - [ ] Futuro (dicho por el usuario): panel de administración para decidir cuándo y dónde va la marca de agua, con
   cambios en la base de datos para registrarlo.
+
+## 26. Registro abierto con código por correo y acceso en modal (2026-12-10)
+
+- [x] ADR-0024: se abre el registro (reemplaza en parte a ADR-0005), con verificación por código, límites y
+  alias de correo.
+- [x] API: pedir código, verificar y crear la cuenta (Gratuito, rol Usuario) con sesión iniciada; envío de correo
+  por Resend; límites por correo y por conexión; un correo con alias no repite la prueba. Migración
+  `20261210120000_registro_abierto`, probada en una base nueva y sin deriva.
+- [x] Frontend: la vista de carga sin sesión y sin herramientas; al intentar convertir, un modal para crear la
+  cuenta o entrar que no pierde el archivo elegido; login rediseñado con pestañas y `/registro`.
+- [x] Pruebas: API `npm run check` (437) y frontend `npm run check` (511); recorrido real por HTTP y en navegador
+  (capturas a 1366 y 375 px). Bitácora, manual de usuario, Railway, `.env.example`, `_base_de_datos.md`,
+  tecnologías, EJECUTAR y abuso de la prueba en `comercial/README.md`.
+- [ ] Commit y push a `main` (= despliegue en Railway): pendiente de autorización.
+- [ ] Del responsable: cuenta de Resend con el dominio verificado y `RESEND_API_KEY` y `EMAIL_FROM` en
+  `eecc-api`; sin eso el registro queda apagado en producción y el modal solo ofrece iniciar sesión.
+- [ ] Landing: cambiar «Solicitar acceso por WhatsApp» por «Crear cuenta gratis» (`/registro`). Es otro repositorio.
+- [?] Al entrar desde el modal, la conversión no se reanuda sola: el archivo queda elegido y se pulsa «Procesar»
+  tras ver el aviso de páginas. ¿Se prefiere que siga sola?

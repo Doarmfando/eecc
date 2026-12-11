@@ -4,6 +4,7 @@ import { isValidTimeZone } from '../common/time/business-date';
 import { parseSuperAdminBootstrap } from '../modules/access/super-admins';
 import {
   IsEnum,
+  IsIn,
   IsInt,
   IsString,
   IsUrl,
@@ -165,6 +166,36 @@ export class AppConfig {
   @Min(1)
   @Max(720)
   SESSION_TTL_HOURS = 12;
+
+  /**
+   * Registro abierto (ADR-0024): `false` lo cierra al instante, por ejemplo ante
+   * un abuso, sin tocar el código. Aunque valga `true`, en producción solo
+   * funciona si hay con qué enviar el código por correo (`RESEND_API_KEY`).
+   */
+  @IsIn(['true', 'false'])
+  SIGNUP_ENABLED = 'true';
+
+  /**
+   * Organización a la que entran las cuentas que se registran solas. Vacía: la
+   * organización activa más antigua, que es la única en un despliegue normal.
+   */
+  @IsString()
+  @Matches(/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$/i, {
+    message: 'SIGNUP_ORGANIZATION_ID debe ser un UUID o quedar vacía',
+  })
+  SIGNUP_ORGANIZATION_ID = '';
+
+  /**
+   * Clave del servicio de correo (Resend) con la que se envía el código del
+   * registro. Vacía: en producción el registro queda apagado; fuera de ella el
+   * código se escribe en la consola de la API para poder probarlo.
+   */
+  @IsString()
+  RESEND_API_KEY = '';
+
+  /** Remitente de esos correos, p. ej. `ATLAS <no-responder@atlasgo.pro>`. */
+  @IsString()
+  EMAIL_FROM = '';
 }
 
 /** Lista explícita: nunca se responde con comodín a un origen desconocido. */

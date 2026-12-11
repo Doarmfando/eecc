@@ -8,6 +8,8 @@ import { useNotifications, useNotifyError } from '@/components/notifications/not
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FEATURE, cupoDe } from '@/features/access/access';
 import { AvisoDeVigencia } from '@/features/access/plan-gate';
+import { useAccessDialog } from '@/features/auth/access-dialog-context';
+import { useSignupOptions } from '@/features/auth/signup-queries';
 import {
   AVAILABLE_BANKS,
   AVAILABLE_BANKS_LABEL,
@@ -102,10 +104,25 @@ function nombreDe(nombre: string | null | undefined): string {
   return nombre ? `«${nombre}»` : 'un documento sin nombre';
 }
 
+/** Para que el modal no sorprenda: convertir pide una cuenta, y crearla es gratis. */
+function AvisoSinCuenta(): ReactNode {
+  const opciones = useSignupOptions();
+  const paginas = opciones.data?.enabled ? opciones.data.freePages : null;
+  return (
+    <p className="mt-3 text-xs text-muted-foreground">
+      Para procesarlo necesitas una cuenta.
+      {paginas ? ` Crearla es gratis e incluye ${String(paginas)} páginas de prueba.` : ''} Tu
+      archivo no se envía hasta que entres.
+    </p>
+  );
+}
+
 export function UploadPage(): ReactNode {
   const navigate = useNavigate();
   const upload = useUploadStatement();
-  const { usuario, tieneFuncion } = useSession();
+  const { estado, usuario, tieneFuncion } = useSession();
+  const { abrirAcceso } = useAccessDialog();
+  const sinCuenta = estado !== 'autenticado';
   const { notify } = useNotifications();
   const notifyError = useNotifyError();
   const [selectedBank, setSelectedBank] = useState<BankId>('bcp');
@@ -183,6 +200,12 @@ export function UploadPage(): ReactNode {
 
   // Al llegar al cupo no se pregunta cuál reemplazar: la API retira el más antiguo (ADR-0022).
   function send(values: UploadFormValues): void {
+    // Sin cuenta el archivo no sale del navegador: primero crear la cuenta o entrar
+    // (ADR-0024). Al volver, el formulario sigue con el archivo elegido.
+    if (sinCuenta) {
+      abrirAcceso({ modo: 'registro', archivo: values.file.name });
+      return;
+    }
     upload.mutate(values, {
       onSuccess: (job) => {
         avisarResultado(job, values.file.name);
@@ -248,7 +271,8 @@ export function UploadPage(): ReactNode {
                     afterFile={<PageQuotaNotice selectedFile={selectedFile} />}
                   />
                 </div>
-                {!puedeElegir && cupo > 0 ? (
+                {sinCuenta ? <AvisoSinCuenta /> : null}
+                {!sinCuenta && !puedeElegir && cupo > 0 ? (
                   <p className="mt-3 text-xs text-muted-foreground">
                     Guarda el resultado que necesites. Al superar el cupo de {cupo} documentos se
                     reemplaza automáticamente el más antiguo.

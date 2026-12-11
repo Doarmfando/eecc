@@ -1,6 +1,6 @@
 # ADR-0005: Identidad de usuarios con sesión opaca en cookie httpOnly
 
-- Estado: Aceptada. Los roles y la regla de que el administrador no fija contraseñas, reemplazados por [`ADR-0008`](ADR-0008-administrador-y-usuario.md)
+- Estado: Aceptada. Los roles y la regla de que el administrador no fija contraseñas, reemplazados por [`ADR-0008`](ADR-0008-administrador-y-usuario.md). «No existe registro abierto», reemplazado por [`ADR-0024`](ADR-0024-registro-abierto-con-codigo-por-correo.md): las personas pueden crear su cuenta Gratuita con un código por correo
 - Fecha: 2026-09-08
 
 ## Contexto

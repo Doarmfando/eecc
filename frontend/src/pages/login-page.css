@@ -64,8 +64,8 @@
 
 .asm-login-card {
   width: 100%;
-  max-width: 400px;
-  padding: 48px;
+  max-width: 440px;
+  padding: 40px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.97);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
@@ -103,146 +103,8 @@
   text-align: center;
 }
 
-.asm-login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.asm-login-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.asm-login-field input {
-  width: 100%;
-  height: 50px;
-  padding: 0 44px 0 40px;
-  border: 1px solid #d1d5db;
-  border-radius: 15px;
-  outline: none;
-  background: #ffffff;
-  color: #111827;
-  font-size: 15px;
-  line-height: 50px;
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.asm-login-field input::placeholder {
-  color: #8b95a1;
-}
-
-.asm-login-field input:focus {
-  border-color: #002c5f;
-  box-shadow: 0 0 0 3px rgba(0, 44, 95, 0.12);
-}
-
-.asm-login-field input[aria-invalid='true'] {
-  border-color: #dc2626;
-}
-
-.asm-login-field-icon {
-  position: absolute;
-  left: 13px;
-  z-index: 1;
-  width: 20px;
-  height: 20px;
-  color: #9ca3af;
-  pointer-events: none;
-}
-
-.asm-login-eye {
-  position: absolute;
-  right: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: #9ca3af;
-  cursor: pointer;
-  transition:
-    background 160ms ease,
-    color 160ms ease;
-}
-
-.asm-login-eye:hover:not(:disabled),
-.asm-login-eye:focus-visible {
-  background: #f1f5f9;
-  color: #64748b;
-}
-
-.asm-login-eye svg {
-  width: 20px;
-  height: 20px;
-}
-
-.asm-login-submit {
-  width: 100%;
-  height: 50px;
-  margin-top: 0;
-  border: 0;
-  border-radius: 15px;
-  /* El azul de la marca y no #88a0b9: con aquel el texto blanco no llegaba al
-     contraste mínimo (≈2,6:1) y el botón parecía deshabilitado aunque no lo estuviera. */
-  background: #0b4f91;
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    background 180ms ease,
-    transform 180ms ease;
-}
-
-.asm-login-submit:hover:not(:disabled),
-.asm-login-submit:focus-visible {
-  background: #002c5f;
-}
-
-.asm-login-submit:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.asm-login-submit:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-/* Indicación, no enlace: no hay recuperación por correo que ofrecer. */
-.asm-login-recovery {
-  margin: 4px 0 0;
-  color: #64748b;
-  font-size: 13px;
-  line-height: 1.4;
-  text-align: center;
-}
-
-.asm-login-error,
-.asm-login-validation {
-  margin: -4px 0 0;
-  color: #b91c1c;
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.asm-login-error {
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  border: 1px solid #fecaca;
-  border-radius: 12px;
-  background: #fef2f2;
-}
-
-/* Aviso informativo (p. ej. tras cambiar la contraseña): mismo formato que el
-   error, en el azul de la marca para que no se lea como un fallo. */
+/* Aviso informativo (p. ej. tras cambiar la contraseña), en el azul de la marca
+   para que no se lea como un fallo. */
 .asm-login-notice {
   margin: 0 0 16px;
   padding: 12px 14px;

@@ -47,3 +47,4 @@ Los Architecture Decision Records (ADR) explican decisiones duraderas y sus cons
 - [`ADR-0019-modelo-comercial-de-cuatro-productos.md`](ADR-0019-modelo-comercial-de-cuatro-productos.md)
 - [`ADR-0022-el-historial-no-ofrece-borrar-ni-reemplazar.md`](ADR-0022-el-historial-no-ofrece-borrar-ni-reemplazar.md)
 - [`ADR-0023-gratuito-con-marca-de-agua.md`](ADR-0023-gratuito-con-marca-de-agua.md)
+- [`ADR-0024-registro-abierto-con-codigo-por-correo.md`](ADR-0024-registro-abierto-con-codigo-por-correo.md)

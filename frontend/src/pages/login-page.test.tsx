@@ -1,9 +1,20 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 
 import { LoginPage } from './login-page';
+
+function jsonResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('LoginPage', () => {
   it('explica por qué se cerró la sesión cuando hubo un motivo', () => {
@@ -20,7 +31,42 @@ describe('LoginPage', () => {
   it('no muestra aviso en una entrada normal', () => {
     renderWithProviders(<LoginPage />, { usuario: null });
 
-    expect(screen.getByRole('button', { name: 'Acceder' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Iniciar sesión' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('en /registro abre en «Crear cuenta», con las páginas gratis del catálogo', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse(200, { enabled: true, freePages: 3 })),
+    );
+    renderWithProviders(<LoginPage modoInicial="registro" />, { usuario: null });
+
+    expect(screen.getByRole('heading', { name: 'Crea tu cuenta' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Enviar código' })).toBeInTheDocument();
+    expect(screen.getByText(/incluye 3 páginas de prueba/)).toBeInTheDocument();
+  });
+
+  it('con el registro cerrado dice cómo conseguir una cuenta', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation((url: string) =>
+          Promise.resolve(
+            url.includes('/v1/support')
+              ? jsonResponse(200, { phone: '+51 900 000 000' })
+              : jsonResponse(200, { enabled: false, freePages: 3 }),
+          ),
+        ),
+    );
+    renderWithProviders(<LoginPage modoInicial="registro" />, { usuario: null });
+
+    expect(await screen.findByText('El registro todavía no está abierto')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enviar código' })).not.toBeInTheDocument();
   });
 });

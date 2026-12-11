@@ -9,8 +9,15 @@ Este manual explica cada pantalla tal como la ves en la aplicación.
 
 ## 1. Entrar
 
-- Tu cuenta la crea un administrador: no hay registro abierto. Te dará tu correo de acceso y una
-  contraseña inicial.
+- **Crea tu cuenta tú mismo**, gratis: pulsa *Crear cuenta* (arriba a la derecha) o intenta procesar un
+  estado de cuenta y elige *Crear cuenta* en la ventana que aparece. Escribe tu nombre, tu correo y una
+  contraseña de al menos 12 caracteres; te llega un código de 6 dígitos al correo, lo escribes y la cuenta
+  queda creada con la sesión iniciada. El código vence a los 15 minutos. Si no llega, revisa spam o pide
+  otro después de un minuto.
+- La cuenta nueva es **Gratuita**: incluye unas páginas de prueba (3 hoy). Para más, mira *Planes y
+  precios*. Si el archivo que intentabas convertir estaba elegido, sigue ahí: revisa el aviso de páginas y
+  pulsa *Procesar estado de cuenta*.
+- Un administrador también puede crearte la cuenta: en ese caso te dará tu correo y una contraseña inicial.
 - Entra con tu correo y tu contraseña. Después de cinco intentos fallidos seguidos, la cuenta se
   bloquea por seguridad: pide ayuda a tu administrador.
 - **Cambia la contraseña inicial** en el menú de tu cuenta → *Cambiar mi contraseña*.

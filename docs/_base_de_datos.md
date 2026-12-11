@@ -51,6 +51,7 @@ Dos adiciones respecto al diseño conceptual, decididas al escribirlo:
 | `organizations` | Tenant/empresa | `id`, `display_name`, `status`, política de retención, timestamps |
 | `organization_memberships` | Relación usuario-organización: rol y membresía de cada persona | `organization_id`, `user_id`, `role_code`, `plan_code`, `plan_changed_at`, `plan_expires_on` (último día de vigencia, nulo si no vence; ADR-0017), `trial_used_at` (cuándo gastó la prueba única de un plan `trial_one_time`, nulo si no la ha usado; ADR-0018), `monthly_page_quota_override` (recarga manual heredada: reemplaza las páginas del periodo hasta el corte a Personal; ADR-0018), `period_anchor_at` (desde cuándo corren los periodos de la membresía; ADR-0019), `personal_renewal_cancelled_at` (cuándo se canceló la renovación de Personal), `status`, timestamps |
 | `api_keys` | Credencial de servicio con alcance de organización | `organization_id`, `label`, `token_hash`, `status`, `last_used_at` |
+| `signup_requests` | Registro abierto (ADR-0024): una solicitud por correo hasta verificar el código; la cuenta nace al verificarlo | `email_normalized` (único), `email_canonical` (sin alias), `display_name`, `password_hash` (scrypt), `code_hash` (SHA-256 con el id, nunca el código), `code_expires_at`, `failed_attempts`, `send_count`, `window_started_at`, `last_sent_at`, `client_key` (HMAC de la IP, nunca la IP), `verified_at`, timestamps |
 
 ### Roles y membresías (catálogos, ADR-0016)
 

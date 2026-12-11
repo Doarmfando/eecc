@@ -73,6 +73,8 @@ Get-Content -Wait -Tail 30 .local\logs\api.log
 
 2. **Entra con tu correo y contraseña.** El instalador imprime los de la primera cuenta; también puedes volver a crearla con `npm run prisma:seed` en `backend\api-backend`.
 
+   Para probar el **registro abierto** (ADR-0024), pulsa *Crear cuenta*: sin `RESEND_API_KEY` en local no se envía ningún correo y el código de 6 dígitos aparece en la consola de la API («… es tu código para crear tu cuenta…»).
+
 3. Sube un estado de cuenta en PDF.
 
 4. Revisa las invariantes y advertencias, y descarga el XLSX o los CSV.

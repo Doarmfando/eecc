@@ -15,13 +15,12 @@ import type { Response } from 'express';
 
 import { CurrentUser } from '../../common/http/request-context';
 import type { RequestWithContext } from '../../common/http/request-context';
-import { addDaysToIsoDate, startOfBusinessDay } from '../../common/time/business-date';
 import { SessionGuard } from '../../common/security/session.guard';
-import { NodeEnvironment, parseEmailDomains, type AppConfig } from '../../config/app-config';
-import { PLAN } from '../access/access-catalog';
+import { NodeEnvironment, type AppConfig } from '../../config/app-config';
 import { AuthService, type AuthenticatedUser } from './auth.service';
 import { ChangePasswordDto, LoginDto, SessionUserDto } from './dto/auth.dto';
 import { SESSION_COOKIE, buildSessionCookieOptions, readCookie } from './session-cookie';
+import { toSessionUserDto } from './session-user';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -92,33 +91,6 @@ export class AuthController {
   }
 
   private toSessionUser(user: AuthenticatedUser): SessionUserDto {
-    return {
-      userId: user.userId,
-      email: user.email,
-      displayName: user.displayName,
-      organizationId: user.organizationId,
-      organizationName: user.organizationName,
-      role: user.role,
-      roleName: user.roleName,
-      roleRank: user.roleRank,
-      permissions: user.permissions,
-      plan: {
-        ...user.plan,
-        accessEndsAt:
-          user.plan.code === PLAN.PERSONAL && user.plan.expiresOn
-            ? startOfBusinessDay(
-                addDaysToIsoDate(user.plan.expiresOn, 1),
-                this.config.get('BUSINESS_TIMEZONE', { infer: true }),
-              ).toISOString()
-            : null,
-      },
-      // El mismo cupo para cualquiera, sin importar su membresía (ADR-0007).
-      retainedStatementsPerUser: this.config.get('RETAINED_STATEMENTS_PER_USER', { infer: true }),
-      freeWatermarkMaxPages: this.config.get('FREE_WATERMARK_MAX_PAGES', { infer: true }),
-      supportPhone: this.config.get('SUPPORT_PHONE', { infer: true }).trim() || null,
-      allowedEmailDomains: parseEmailDomains(
-        this.config.get('ALLOWED_EMAIL_DOMAINS', { infer: true }),
-      ),
-    };
+    return toSessionUserDto(user, this.config);
   }
 }

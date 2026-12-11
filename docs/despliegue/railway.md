@@ -93,7 +93,17 @@ BOOTSTRAP_ADMIN_EMAIL=tu@empresa.pe
 BOOTSTRAP_ADMIN_PASSWORD=<una contraseña larga>
 ```
 
-Las altas solo admiten correos `@hotmail.com`, `@empresa.pe` y `@eecc.local`; para otra lista, define `ALLOWED_EMAIL_DOMAINS` en `eecc-api` (separada por comas, vacía para no restringir).
+Las altas que hace un administrador solo admiten correos `@hotmail.com`, `@empresa.pe` y `@eecc.local`; para otra lista, define `ALLOWED_EMAIL_DOMAINS` en `eecc-api` (separada por comas, vacía para no restringir). El registro abierto no usa esa lista.
+
+#### Registro abierto (ADR-0024)
+
+Las personas también pueden crear su cuenta Gratuita solas, con un código que les llega al correo. En producción eso **solo funciona con un servicio de correo**; sin él, el modal ofrece únicamente iniciar sesión. Para activarlo:
+
+1. Crear una cuenta en [Resend](https://resend.com) y verificar el dominio del remitente (p. ej. `atlasgo.pro`), con los registros DNS que indica.
+2. En `eecc-api`, definir `RESEND_API_KEY=<clave de Resend>` y `EMAIL_FROM=ATLAS <no-responder@atlasgo.pro>`. Cambiar variables redespliega el servicio.
+3. Opcionales: `SIGNUP_ENABLED=false` cierra el registro al instante (ante un abuso, por ejemplo) y `SIGNUP_ORGANIZATION_ID` fija la organización de las cuentas nuevas (vacía: la activa más antigua).
+
+`GET /v1/auth/signup` dice si quedó abierto (`enabled`). La migración `20261210120000_registro_abierto` crea la tabla `signup_requests` al arrancar.
 
 Al arrancar, **si y solo si la base no tiene ningún usuario**, se crea la organización y esa persona como administradora. Nunca modifica una instalación en marcha, así que dejar las variables puestas no duplica cuentas; aun así, **retira `BOOTSTRAP_ADMIN_PASSWORD` en cuanto entres y cambies la contraseña**.
 

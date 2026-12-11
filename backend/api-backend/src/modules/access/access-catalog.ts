@@ -38,6 +38,8 @@ export const FEATURE = {
 export type FeatureCode = (typeof FEATURE)[keyof typeof FEATURE];
 
 export const PLAN = {
+  /** Prueba única; con el que nace una cuenta que se registra sola (ADR-0024). */
+  GRATUITO: 'GRATUITO',
   BASICA: 'BASICA',
   PERSONAL: 'PERSONAL',
   ATLAS: 'ATLAS',

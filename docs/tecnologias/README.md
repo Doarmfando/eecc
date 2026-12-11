@@ -24,6 +24,9 @@ No añadir Redux/Zustand para datos que ya administra TanStack Query. El estado 
 - OpenAPI/Swagger para el contrato.
 - Almacenamiento S3-compatible; MinIO puede usarse localmente.
 - Jest/Supertest para pruebas.
+- Resend (API HTTP, sin librería) para enviar el código del registro abierto
+  ([ADR-0024](../decisiones/ADR-0024-registro-abierto-con-codigo-por-correo.md)). Solo recibe el
+  destinatario y el texto del correo.
 
 El diseño, propiedad de datos y reglas de PostgreSQL están definidos en [`../_base_de_datos.md`](../_base_de_datos.md). Redis y S3-compatible no reemplazan la base relacional.
 

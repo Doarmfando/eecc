@@ -19,9 +19,13 @@ import logo from '@/assets/logo.svg';
 import { NotificationRegion } from '@/components/notifications/notification-region';
 import { NotificationsProvider } from '@/components/notifications/notifications-provider';
 import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { FEATURE, type FeatureCode } from '@/features/access/access';
 import { FuncionNoIncluida, PlanBadge } from '@/features/access/plan-gate';
+import { AccessDialogProvider } from '@/features/auth/access-dialog';
+import { useAccessDialog } from '@/features/auth/access-dialog-context';
 import { AccountMenu } from '@/features/auth/account-menu';
+import { useSignupOptions } from '@/features/auth/signup-queries';
 import { cn } from '@/lib/utils';
 import { BalancePage } from '@/pages/balance-page';
 import { CommercialReportPage } from '@/pages/commercial-report-page';
@@ -40,14 +44,42 @@ import { createQueryClient } from './query-client';
 import { SessionProvider } from './session-provider';
 import { useSession } from './use-session';
 
-function Header(): ReactNode {
+/** Sin sesión, la cabecera ofrece entrar o crear la cuenta en vez del menú de la cuenta. */
+function AccesoEnCabecera(): ReactNode {
+  const { abrirAcceso } = useAccessDialog();
   return (
-    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between bg-slate-900 px-4 sm:px-6">
-      <Link to="/" className="flex items-center gap-2 text-base font-semibold text-white">
+    <div className="flex items-center gap-2">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="text-white hover:bg-white/10 hover:text-white"
+        onClick={() => {
+          abrirAcceso({ modo: 'entrar' });
+        }}
+      >
+        Iniciar sesión
+      </Button>
+      <Button
+        size="sm"
+        onClick={() => {
+          abrirAcceso({ modo: 'registro' });
+        }}
+      >
+        Crear cuenta
+      </Button>
+    </div>
+  );
+}
+
+function Header(): ReactNode {
+  const { estado } = useSession();
+  return (
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 bg-slate-900 px-4 sm:px-6">
+      <Link to="/" className="flex min-w-0 items-center gap-2 text-base font-semibold text-white">
         <img src={logo} alt="" aria-hidden className="h-7 w-auto" />
-        Conversor de estados de cuenta
+        <span className="hidden truncate sm:inline">Conversor de estados de cuenta</span>
       </Link>
-      <AccountMenu />
+      {estado === 'anonimo' ? <AccesoEnCabecera /> : <AccountMenu />}
     </header>
   );
 }
@@ -100,7 +132,11 @@ const ENLACES: Enlace[] = [
  * informa, entorpece. Quien llegue por URL ve qué membresía la incluye.
  */
 function useEnlacesVisibles(): Enlace[] {
-  const { tieneFuncion } = useSession();
+  const { estado, tieneFuncion } = useSession();
+  // Sin sesión no hay herramientas que ofrecer: solo la carga, que pide la cuenta al usarla.
+  if (estado !== 'autenticado') {
+    return ENLACES.filter((enlace) => enlace.to === '/');
+  }
   return ENLACES.filter((enlace) => !enlace.funcion || tieneFuncion(enlace.funcion));
 }
 
@@ -163,6 +199,35 @@ function SidebarConversionArt(): ReactNode {
   );
 }
 
+/** En el lugar de la membresía, para quien todavía no tiene cuenta. */
+function InvitacionACrearCuenta(): ReactNode {
+  const { estado } = useSession();
+  const { abrirAcceso } = useAccessDialog();
+  const opciones = useSignupOptions();
+  if (estado !== 'anonimo' || !opciones.data?.enabled) {
+    return null;
+  }
+  return (
+    <div className="space-y-2 rounded-lg border border-border/70 bg-muted/30 px-3 py-3">
+      <p className="text-xs font-semibold text-foreground">Crea tu cuenta gratis</p>
+      <p className="text-xs text-muted-foreground">
+        {opciones.data.freePages
+          ? `Incluye ${String(opciones.data.freePages)} páginas de prueba para convertir tus estados de cuenta.`
+          : 'Para convertir tus estados de cuenta.'}
+      </p>
+      <Button
+        size="sm"
+        className="w-full"
+        onClick={() => {
+          abrirAcceso({ modo: 'registro' });
+        }}
+      >
+        Crear cuenta
+      </Button>
+    </div>
+  );
+}
+
 function Sidebar(): ReactNode {
   const enlaces = useEnlacesVisibles();
   const enlacesAdministracion = useEnlacesDeAdministracion();
@@ -213,6 +278,7 @@ function Sidebar(): ReactNode {
       ) : null}
 
       <PlanBadge />
+      <InvitacionACrearCuenta />
 
       <SidebarConversionArt />
     </aside>
@@ -224,6 +290,10 @@ function NavegacionMovil(): ReactNode {
   const visibles = useEnlacesVisibles();
   const enlacesAdministracion = useEnlacesDeAdministracion();
   const enlaces = [...visibles, ...enlacesAdministracion];
+  // Con un solo destino no hay nada entre qué navegar.
+  if (enlaces.length < 2) {
+    return null;
+  }
 
   return (
     <nav
@@ -290,11 +360,17 @@ function Layout({ children }: { children: ReactNode }): ReactNode {
  */
 function RutaProtegida({
   children,
+  abierta,
   soloAdmin,
   soloPlanes,
   funcion,
 }: {
   children: ReactNode;
+  /**
+   * Se ve sin sesión, sin herramientas (ADR-0024): la portada de carga, que pide
+   * crear la cuenta o entrar al intentar convertir.
+   */
+  abierta?: boolean;
   soloAdmin?: boolean;
   /** Solo con `PLANS_MANAGE`: hoy, un superadministrador. */
   soloPlanes?: boolean;
@@ -305,6 +381,9 @@ function RutaProtegida({
 
   if (estado === 'cargando') {
     return <p className="text-sm text-muted-foreground">Comprobando la sesión...</p>;
+  }
+  if (estado === 'anonimo' && abierta) {
+    return children;
   }
   if (estado === 'anonimo') {
     // Se recuerda a dónde iba para volver ahí después de entrar.
@@ -345,18 +424,25 @@ function NotFoundPage(): ReactNode {
 /** Cada ruta con sesión comparte armazón; solo cambia lo de dentro. */
 function Protegida({
   children,
+  abierta,
   soloAdmin,
   soloPlanes,
   funcion,
 }: {
   children: ReactNode;
+  abierta?: boolean;
   soloAdmin?: boolean;
   soloPlanes?: boolean;
   funcion?: FeatureCode;
 }): ReactNode {
   return (
     <Layout>
-      <RutaProtegida soloAdmin={soloAdmin} soloPlanes={soloPlanes} funcion={funcion}>
+      <RutaProtegida
+        abierta={abierta}
+        soloAdmin={soloAdmin}
+        soloPlanes={soloPlanes}
+        funcion={funcion}
+      >
         {children}
       </RutaProtegida>
     </Layout>
@@ -368,10 +454,11 @@ function Contenido(): ReactNode {
   return (
     <Routes>
       <Route path="/entrar" element={<LoginPage />} />
+      <Route path="/registro" element={<LoginPage modoInicial="registro" />} />
       <Route
         path="/"
         element={
-          <Protegida>
+          <Protegida abierta>
             <UploadPage />
           </Protegida>
         }
@@ -478,7 +565,10 @@ export function App({ queryClient }: { queryClient?: QueryClient }): ReactNode {
       <SessionProvider>
         {/* Por encima de las rutas: un aviso sobrevive al cambio de página. */}
         <NotificationsProvider>
-          <Contenido />
+          {/* Dentro de los avisos: al entrar desde el modal se avisa que el archivo sigue ahí. */}
+          <AccessDialogProvider>
+            <Contenido />
+          </AccessDialogProvider>
           <NotificationRegion />
         </NotificationsProvider>
       </SessionProvider>

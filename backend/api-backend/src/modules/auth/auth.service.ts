@@ -1,5 +1,6 @@
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { businessToday } from '../../common/time/business-date';
@@ -29,6 +30,21 @@ export interface LoginResult {
   expiresAt: Date;
   user: AuthenticatedUser;
 }
+
+/** La cuenta con la membresía activa con la que entra: la más antigua. */
+const CUENTA_CON_MEMBRESIA = {
+  memberships: {
+    where: { status: 'ACTIVE', organization: { status: 'ACTIVE' } },
+    include: {
+      organization: { select: { id: true, displayName: true } },
+      ...MEMBERSHIP_ACCESS_INCLUDE,
+    },
+    orderBy: { createdAt: 'asc' },
+    take: 1,
+  },
+} satisfies Prisma.UserInclude;
+
+type CuentaConMembresia = Prisma.UserGetPayload<{ include: typeof CUENTA_CON_MEMBRESIA }>;
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
@@ -62,17 +78,7 @@ export class AuthService {
 
     const user = await this.prisma.user.findUnique({
       where: { emailNormalized: email },
-      include: {
-        memberships: {
-          where: { status: 'ACTIVE', organization: { status: 'ACTIVE' } },
-          include: {
-            organization: { select: { id: true, displayName: true } },
-            ...MEMBERSHIP_ACCESS_INCLUDE,
-          },
-          orderBy: { createdAt: 'asc' },
-          take: 1,
-        },
-      },
+      include: CUENTA_CON_MEMBRESIA,
     });
 
     if (!user?.passwordHash) {
@@ -106,6 +112,31 @@ export class AuthService {
       throw new UnauthorizedException({ code: 'NO_ACTIVE_MEMBERSHIP' });
     }
 
+    return this.emitirSesion(user, membership, requestId);
+  }
+
+  /**
+   * Abre la sesión de una cuenta que acaba de demostrar quién es por otra vía: el
+   * registro, tras verificar el código del correo (ADR-0024). Comprueba lo mismo
+   * que `login` después de la contraseña: cuenta activa y membresía activa.
+   */
+  async openSession(userId: string, requestId?: string): Promise<LoginResult> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: CUENTA_CON_MEMBRESIA,
+    });
+    const membership = user?.memberships[0];
+    if (user?.status !== 'ACTIVE' || !membership) {
+      throw new UnauthorizedException({ code: 'NO_ACTIVE_MEMBERSHIP' });
+    }
+    return this.emitirSesion(user, membership, requestId);
+  }
+
+  private async emitirSesion(
+    user: CuentaConMembresia,
+    membership: CuentaConMembresia['memberships'][number],
+    requestId: string | undefined,
+  ): Promise<LoginResult> {
     const { token, tokenHash } = createSessionToken();
     const expiresAt = new Date(Date.now() + this.sessionMaxAgeMs());
 

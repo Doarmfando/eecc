@@ -82,6 +82,56 @@ function routedFetch(uploadResponse: () => Response): ReturnType<typeof vi.fn> {
   });
 }
 
+/**
+ * Sin sesión: la portada pregunta si el registro está abierto y, en el modal, se
+ * pide el código y se verifica. El código bueno es 482913; cualquier otro falla.
+ */
+function fetchSinSesion(): ReturnType<typeof vi.fn> {
+  let conSesion = false;
+  return vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+    const metodo = init?.method ?? 'GET';
+    if (url.includes('/v1/auth/me')) {
+      return Promise.resolve(
+        conSesion
+          ? jsonResponse(200, SESION)
+          : jsonResponse(401, { code: 'AUTHENTICATION_REQUIRED' }),
+      );
+    }
+    if (url.includes('/v1/auth/signup/verify')) {
+      const { code } = JSON.parse(init?.body as string) as { code: string };
+      if (code !== '482913') {
+        return Promise.resolve(
+          jsonResponse(400, { code: 'SIGNUP_CODE_INVALID', meta: { attemptsLeft: 4 } }),
+        );
+      }
+      conSesion = true;
+      return Promise.resolve(jsonResponse(200, SESION));
+    }
+    if (url.includes('/v1/auth/signup')) {
+      return Promise.resolve(
+        metodo === 'POST'
+          ? jsonResponse(202, { expiresInSeconds: 900, resendAfterSeconds: 60 })
+          : jsonResponse(200, { enabled: true, freePages: 3 }),
+      );
+    }
+    if (url.includes('/v1/support')) {
+      return Promise.resolve(jsonResponse(200, { phone: null }));
+    }
+    if (metodo === 'POST') {
+      return Promise.resolve(jsonResponse(201, JOB));
+    }
+    const isHistory = /\/v1\/jobs(\?|$)/.test(url);
+    return Promise.resolve(isHistory ? jsonResponse(200, EMPTY_HISTORY) : jsonResponse(200, JOB));
+  });
+}
+
+/** Llamadas cuyo URL termina en esa ruta (sin parámetros). */
+function llamadasA(mock: ReturnType<typeof vi.fn>, ruta: string): [string, RequestInit?][] {
+  return (mock.mock.calls as [string, RequestInit?][]).filter(([url]) =>
+    new URL(url, 'http://localhost').pathname.endsWith(ruta),
+  );
+}
+
 function uploadCalls(mock: ReturnType<typeof vi.fn>): unknown[] {
   return mock.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === 'POST');
 }
@@ -117,15 +167,113 @@ afterEach(() => {
 });
 
 describe('UploadPage', () => {
-  it('lleva al inicio de sesión cuando no hay ninguna activa', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(jsonResponse(401, { code: 'AUTHENTICATION_REQUIRED' })),
-    );
+  it('sin sesión muestra la carga sin herramientas y ofrece crear la cuenta', async () => {
+    vi.stubGlobal('fetch', fetchSinSesion());
     renderApp();
 
-    expect(await screen.findByRole('button', { name: 'Acceder' })).toBeInTheDocument();
-    expect(screen.queryByLabelText('Estado de cuenta en PDF')).not.toBeInTheDocument();
+    await esperarSesion();
+    const navegacion = screen.getByRole('complementary', { name: 'Navegación principal' });
+    expect(within(navegacion).getByRole('link', { name: 'Nuevo documento' })).toBeInTheDocument();
+    for (const herramienta of ['Historial', 'Centro Financiero', 'Calendario', 'Mi saldo']) {
+      expect(screen.queryByRole('link', { name: herramienta })).not.toBeInTheDocument();
+    }
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
+    expect(screen.getByText(/Para procesarlo necesitas una cuenta/)).toBeInTheDocument();
+  });
+
+  it('«Iniciar sesión» de la cabecera abre el modal para entrar y deja la sesión', async () => {
+    const fetchMock = fetchSinSesion();
+    fetchMock.mockImplementationOnce(() =>
+      Promise.resolve(jsonResponse(401, { code: 'AUTHENTICATION_REQUIRED' })),
+    );
+    const base = fetchMock.getMockImplementation() as (url: string, init?: RequestInit) => unknown;
+    fetchMock.mockImplementation((url: string, init?: RequestInit) =>
+      url.includes('/v1/auth/login') ? Promise.resolve(jsonResponse(200, SESION)) : base(url, init),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderApp();
+    await esperarSesion();
+
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    const modal = await screen.findByRole('dialog', { name: 'Inicia sesión' });
+    await user.type(within(modal).getByLabelText('Correo'), 'persona@empresa.pe');
+    await user.type(within(modal).getByLabelText('Contraseña'), 'clave');
+    await user.click(within(modal).getByRole('button', { name: 'Iniciar sesión' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(
+      await screen.findByRole('button', { name: 'Cuenta de Persona de prueba' }),
+    ).toBeInTheDocument();
+  });
+
+  it('al convertir sin sesión pide la cuenta y el archivo no sale del navegador', async () => {
+    const fetchMock = fetchSinSesion();
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderApp();
+    await esperarSesion();
+
+    await user.upload(screen.getByLabelText('Estado de cuenta en PDF'), pdfFile('junio.pdf'));
+    await user.click(screen.getByRole('button', { name: /Procesar estado de cuenta/ }));
+
+    const modal = await screen.findByRole('dialog', { name: 'Crea tu cuenta para convertirlo' });
+    expect(within(modal).getByText('junio.pdf')).toBeInTheDocument();
+    expect(within(modal).getByRole('tab', { name: 'Crear cuenta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(llamadasA(fetchMock, '/v1/statements')).toHaveLength(0);
+  });
+
+  it('tras crear la cuenta en el modal, el mismo archivo se procesa sin volver a elegirlo', async () => {
+    const fetchMock = fetchSinSesion();
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderApp();
+    await esperarSesion();
+
+    await user.upload(screen.getByLabelText('Estado de cuenta en PDF'), pdfFile('junio.pdf'));
+    await user.click(screen.getByRole('button', { name: /Procesar estado de cuenta/ }));
+    const modal = await screen.findByRole('dialog', { name: 'Crea tu cuenta para convertirlo' });
+
+    await user.type(within(modal).getByLabelText('Nombre'), 'Ana Pérez');
+    await user.type(within(modal).getByLabelText('Correo'), 'ana@gmail.com');
+    await user.type(within(modal).getByLabelText('Contraseña'), 'una-clave-larga-de-prueba');
+    await user.click(within(modal).getByRole('button', { name: 'Enviar código' }));
+
+    // Un código equivocado dice cuántos intentos quedan, sin crear nada.
+    await user.type(await within(modal).findByLabelText('Código de 6 dígitos'), '000000');
+    await user.click(within(modal).getByRole('button', { name: 'Crear cuenta' }));
+    expect(await within(modal).findByText(/Te quedan 4 intentos/)).toBeInTheDocument();
+
+    await user.type(within(modal).getByLabelText('Código de 6 dígitos'), '482913');
+    await user.click(within(modal).getByRole('button', { name: 'Crear cuenta' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(await screen.findByText('Tu cuenta está lista')).toBeInTheDocument();
+    const pedido = llamadasA(fetchMock, '/v1/auth/signup').find(
+      ([, init]) => init?.method === 'POST',
+    );
+    expect(JSON.parse(pedido?.[1]?.body as string)).toEqual({
+      displayName: 'Ana Pérez',
+      email: 'ana@gmail.com',
+      password: 'una-clave-larga-de-prueba',
+    });
+    expect(llamadasA(fetchMock, '/v1/statements')).toHaveLength(0);
+
+    // El formulario no se desmontó: el archivo sigue elegido y se procesa con un clic.
+    expect(screen.getByText('junio.pdf')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Procesar estado de cuenta/ }));
+    await waitFor(() => {
+      expect(llamadasA(fetchMock, '/v1/statements')).toHaveLength(1);
+    });
+    const form = (llamadasA(fetchMock, '/v1/statements')[0]?.[1] as RequestInit).body as FormData;
+    expect((form.get('document') as File).name).toBe('junio.pdf');
   });
 
   it('muestra el formulario de carga con la sesión resuelta', async () => {

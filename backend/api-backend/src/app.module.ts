@@ -10,6 +10,7 @@ import { UsersModule } from './modules/users/users.module';
 import { validateConfig } from './config/app-config';
 import { HealthModule } from './modules/health/health.module';
 import { JobsModule } from './modules/jobs/jobs.module';
+import { SignupModule } from './modules/signup/signup.module';
 import { StatementsModule } from './modules/statements/statements.module';
 
 @Module({
@@ -21,6 +22,7 @@ import { StatementsModule } from './modules/statements/statements.module';
     }),
     PrismaModule,
     AuthModule,
+    SignupModule,
     AccessModule,
     CommercialModule,
     UsersModule,

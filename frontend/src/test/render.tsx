@@ -7,6 +7,7 @@ import { createQueryClient } from '@/app/query-client';
 import { SessionContext, type SessionValue } from '@/app/session-context';
 import { NotificationRegion } from '@/components/notifications/notification-region';
 import { NotificationsProvider } from '@/components/notifications/notifications-provider';
+import { AccessDialogProvider } from '@/features/auth/access-dialog';
 import {
   puedeAdministrarPlanes,
   puedeGestionarCuentas,
@@ -109,7 +110,9 @@ export function renderWithProviders(
       <QueryClientProvider client={createQueryClient()}>
         <SessionContext value={value}>
           <NotificationsProvider>
-            <MemoryRouter initialEntries={[ruta]}>{children}</MemoryRouter>
+            <AccessDialogProvider>
+              <MemoryRouter initialEntries={[ruta]}>{children}</MemoryRouter>
+            </AccessDialogProvider>
             <NotificationRegion />
           </NotificationsProvider>
         </SessionContext>
